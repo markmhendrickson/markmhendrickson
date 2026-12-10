@@ -225,6 +225,7 @@ function essayToPlatforms(doc, base, uploads) {
   else {
     const hero = [...header.parentElement.children].find((c) => c.tagName === 'FIGURE');
     if (hero) { content.push(...block(hero)); regions.push(hero); }
+    if ([...header.children].some((c) => c.tagName.toUpperCase() === 'IMG')) warnings.push('picture in the title header is not converted');
   }
   if (!prose) warnings.push('post body (.post-prose) not found');
   else { [...prose.children].forEach((c) => content.push(...block(c))); regions.push(prose); }
@@ -276,7 +277,7 @@ function essayToPlatforms(doc, base, uploads) {
       if (n.nodeType === 3) { const t = strip(n.textContent); if (t) srcTexts.push({ t, shown: ws(n.textContent).trim() }); }
       else if (n.nodeType === 1) {
         const tag = n.tagName.toUpperCase();
-        if (/^(SVG|SCRIPT|STYLE|BUTTON|H1)$/.test(tag)) continue; // the title is not part of the body
+        if (/^(SVG|SCRIPT|STYLE|H1)$/.test(tag)) continue; // the title is not part of the body
         if (tag === 'A' && (txt(n) || n.querySelector('img'))) {
           const abs = safeHref(n.getAttribute('href'));
           if (abs) srcLinks.push({ href: abs, probe: strip(textOf(n)).slice(0, 12) });
@@ -286,6 +287,20 @@ function essayToPlatforms(doc, base, uploads) {
     }
   };
   regions.forEach(gather);
+  // The converter handles this list of elements and warns on every other one, so a kind of content
+  // nobody thought of cannot be dropped silently. A drawing must be marked aria-hidden (decorative).
+  const OK_TAGS = new Set(['H2', 'H3', 'H4', 'H5', 'P', 'DIV', 'UL', 'OL', 'LI', 'A', 'STRONG', 'B', 'EM', 'I', 'SPAN', 'BR', 'HR', 'IMG', 'FIGURE', 'FIGCAPTION', 'ASIDE', 'BUTTON']);
+  const badTags = new Set();
+  const checkTags = (el) => {
+    for (const c of el.children) {
+      const t = c.tagName.toUpperCase();
+      if (t === 'SVG') { if (c.getAttribute('aria-hidden') !== 'true') badTags.add('svg (not marked aria-hidden)'); continue; }
+      if (!OK_TAGS.has(t)) badTags.add(t);
+      checkTags(c);
+    }
+  };
+  regions.forEach(checkTags);
+  badTags.forEach((t) => warnings.push('element not on the supported list: ' + t));
   const srcImgs = new Set();
   regions.forEach((r) => r.querySelectorAll('img').forEach((i) => srcImgs.add(i)));
   let outImgs = 0;

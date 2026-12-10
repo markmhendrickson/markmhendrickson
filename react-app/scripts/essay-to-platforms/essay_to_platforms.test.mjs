@@ -198,7 +198,7 @@ test('a figure drawn as inline SVG, canvas or video is reported, not dropped sil
 });
 
 test('an SVG icon inside a real text mock-up is allowed', () => {
-  assert.deepEqual(warns('<figure><figcaption><p>Figure</p><p>A panel.</p></figcaption><div><svg viewBox="0 0 4 4"></svg><h4>Assistant</h4><p>Hello there.</p></div></figure>'), []);
+  assert.deepEqual(warns('<figure><figcaption><p>Figure</p><p>A panel.</p></figcaption><div><svg viewBox="0 0 4 4" aria-hidden="true"></svg><h4>Assistant</h4><p>Hello there.</p></div></figure>'), []);
 });
 
 test('the audit reports text the rules dropped: loose text, list item extras, text beside the takeaways list', () => {
@@ -324,4 +324,41 @@ test('the dry run reports a malformed picture address instead of crashing', asyn
   assert.equal(r.status, 1, r.stderr);
   assert.match(r.stdout, /picture with an unusable src/);
   assert.doesNotMatch(r.stderr, /TypeError|Invalid URL/);
+});
+
+// Review round 6: a short list of supported elements, warn on the rest.
+test('an element not on the supported list is reported wherever it sits', () => {
+  assert.ok(warns('<p>Hello <svg><circle/></svg></p>').includes('element not on the supported list: svg (not marked aria-hidden)'));
+  assert.ok(warns('<aside><h4>H</h4><p>t</p><video></video></aside>').includes('element not on the supported list: VIDEO'));
+  assert.ok(warns('<p>Hello</p><iframe src="https://example.com/e"></iframe>').includes('element not on the supported list: IFRAME'));
+});
+
+test('a decorative svg (aria-hidden) is allowed and its contents are skipped', () => {
+  assert.deepEqual(warns('<p>Hello <svg aria-hidden="true"><title>icon</title><circle/></svg></p>'), []);
+});
+
+test('text next to a picture inside a button is not skipped by the audit', () => {
+  const r = run(inProse('<button><img src="/b.png">Some text</button>'), IMG('/b.png'));
+  assert.ok(r.warnings.some((w) => w.startsWith('content lost: Some text')));
+});
+
+test('a picture that is a direct child of the title header is reported', () => {
+  const html = fixture.replace('<header><h1>A sample essay</h1></header>', '<header><h1>A sample essay</h1><img src="/images/posts/sample-hero.png"></header>');
+  assert.ok(run(html).warnings.includes('picture in the title header is not converted'));
+  assert.ok(!run().warnings.includes('picture in the title header is not converted'));
+});
+
+test('picture descriptions (alt) survive', () => {
+  const r = run(inProse('<figure><img src="/i.png" alt="A described picture"></figure>'), IMG('/i.png'));
+  assert.equal(r.substack.content.filter((n) => n.type === 'captionedImage')[1].content[0].attrs.alt, 'A described picture');
+  assert.equal(r.pictures[1].alt, 'A described picture');
+});
+
+test('odd spellings of javascript: and data: links are refused', () => {
+  for (const href of ['JaVaScRiPt:alert(1)', ' javascript:alert(1)', 'java\tscript:alert(1)', 'data:text/html,hi', 'vbscript:x']) {
+    const r = run(inProse('<p><a href="' + href + '">bad</a></p>'));
+    const hrefs = linksOf(r).map(([h]) => h);
+    assert.ok(!hrefs.some((h) => /^(javascript|data|vbscript):/i.test(h)), href);
+    assert.ok(r.warnings.some((w) => w.startsWith('link without a usable href')), href);
+  }
 });
