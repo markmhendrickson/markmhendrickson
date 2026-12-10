@@ -31,6 +31,8 @@ The dry run writes nothing online. It prints the warnings and counts, checks the
 
 It converts these elements: `h2`, `h3`, `h4`, `h5`, `p`, `div`, `ul`, `ol`, `li`, `a`, `strong`, `b`, `em`, `i`, `span`, `br`, `hr`, `img`, `figure`, `figcaption`, `aside`, `button`, and an `svg` marked `aria-hidden="true"` (decorative; its contents are skipped). It warns on every other element in the title figure, the Key takeaways box and the post body, so a drawing, video, iframe, canvas, table or code block cannot be dropped silently. A picture that is a direct child of the title header is reported too.
 
+Decorative lines (`<hr aria-hidden="true">`, which the site draws before section headings) are skipped; a plain `<hr>` is kept as a horizontal rule on both platforms.
+
 ## What it reports instead of converting
 
 Nested lists, inline elements it has no mapping for (code, superscript, strikethrough and similar), boxed-note content other than headings and paragraphs, list items holding code blocks, quotations or pictures, figures with more than one picture, figures that are drawings, links with no usable address (only web and mail links are kept), a picture with an unusable address, a missing title header or post body, and any text or link it dropped. A `<button>` holding a picture (how the site renders a body picture) is converted as a picture; a button with text in the post body is reported, while buttons inside a text mock-up are kept as a line. Every picture on the page must be in the output, or it warns. H4 in the body is treated as a sub-heading like H3. Medium has no marker for where a picture goes: `pictures` lists them in page order for manual placement.

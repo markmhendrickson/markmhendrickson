@@ -362,3 +362,13 @@ test('odd spellings of javascript: and data: links are refused', () => {
     assert.ok(r.warnings.some((w) => w.startsWith('link without a usable href')), href);
   }
 });
+
+// Decorative lines before headings are skipped; a real section break is kept.
+test('a decorative hr (aria-hidden) is skipped and a plain hr is kept', () => {
+  const r = run(inProse('<hr aria-hidden="true"><h2>Section</h2><p>Text.</p><hr><p>After.</p>'));
+  assert.deepEqual(r.warnings, []);
+  const rules = (n) => (n.type === 'horizontal_rule' ? 1 : 0) + (n.content || []).reduce((a, c) => a + rules(c), 0);
+  const before = rules(run(inProse('<h2>Section</h2><p>Text.</p><hr><p>After.</p>')).substack);
+  assert.equal(rules(r.substack), before);
+  assert.equal((r.mediumHtml.match(/<hr>/g) || []).length, (run(inProse('<h2>Section</h2><p>Text.</p><hr><p>After.</p>')).mediumHtml.match(/<hr>/g) || []).length);
+});

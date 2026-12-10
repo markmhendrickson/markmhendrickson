@@ -184,7 +184,8 @@ function essayToPlatforms(doc, base, uploads) {
       case 'P': return el.querySelector('img') ? paragraphPicture(el) : para(el);
       case 'H2': return heading(el, 2);
       case 'H3': case 'H4': return heading(el, 3);
-      case 'HR': return [{ type: 'horizontal_rule' }];
+      // The site draws a decorative line (aria-hidden) before section headings; a real section break has no aria-hidden.
+      case 'HR': return el.getAttribute('aria-hidden') === 'true' ? [] : [{ type: 'horizontal_rule' }];
       case 'UL': case 'OL': return list(el);
       case 'ASIDE': return aside(el);
       case 'FIGURE': {
