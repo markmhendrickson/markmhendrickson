@@ -169,3 +169,70 @@ test('the boxed note is a heading line plus normal paragraphs in Medium', () => 
   const r = run();
   assert.match(r.mediumHtml, /<h4>A boxed note<\/h4><blockquote>This whole paragraph is bold/);
 });
+
+// Review round 2 (Sites): losses that raised no warning on live pages.
+const IMG = (...srcs) => Object.fromEntries(['/images/posts/sample-hero.png', ...srcs].map((s) => ['https://example.com' + s, { url: 'u', w: 1, h: 1 }]));
+const linksOf = (r) => { const out = []; walk(r.substack, (n) => (n.marks || []).forEach((m) => { if (m.type === 'link') out.push([m.attrs.href, n.text]); })); return out; };
+
+test('links in a picture caption label and in text beside the label are kept', () => {
+  const r = run(inProse('<figure><img src="/i.png"><figcaption><span class="essay-paper-label"><a href="https://example.com/label">Attendance drop-off</a></span> A <a href="https://example.com/more">longer</a> caption</figcaption></figure>'), IMG('/i.png'));
+  assert.deepEqual(r.warnings, []);
+  const links = linksOf(r);
+  assert.ok(links.some(([h, t]) => h === 'https://example.com/label' && t === 'Attendance drop-off'));
+  assert.ok(links.some(([h]) => h === 'https://example.com/more'));
+});
+
+test('a link lost from a caption is caught even when the same address appears elsewhere on the page', () => {
+  // The fixture already links https://example.com/x in the first paragraph. A caption label that links the same
+  // address must still be present in the output, matched by its text.
+  const html = inProse('<p>See <a href="https://example.com/x">first</a>.</p><figure><img src="/i.png"><figcaption><span class="essay-paper-label"><a href="https://example.com/x">Second</a></span></figcaption></figure>');
+  const r = run(html, IMG('/i.png'));
+  assert.deepEqual(r.warnings, []);
+  assert.ok(linksOf(r).some(([h, t]) => h === 'https://example.com/x' && t === 'Second'));
+});
+
+test('a figure drawn as inline SVG, canvas or video is reported, not dropped silently', () => {
+  assert.ok(warns('<figure><svg viewBox="0 0 10 10"><rect width="5" height="5"/></svg><figcaption>Diagram</figcaption></figure>').includes('figure is a drawing or media, not a mock-up'));
+  assert.ok(warns('<figure><canvas></canvas></figure>').includes('figure is a drawing or media, not a mock-up'));
+  assert.ok(warns('<figure><div><svg viewBox="0 0 10 10"></svg></div><figcaption>Diagram</figcaption></figure>').includes('figure has no text to convert (a drawing?)'));
+});
+
+test('an SVG icon inside a real text mock-up is allowed', () => {
+  assert.deepEqual(warns('<figure><figcaption><p>Figure</p><p>A panel.</p></figcaption><div><svg viewBox="0 0 4 4"></svg><h4>Assistant</h4><p>Hello there.</p></div></figure>'), []);
+});
+
+test('the audit reports text the rules dropped: loose text, list item extras, text beside the takeaways list', () => {
+  assert.ok(warns('<div><p>kept</p>Loose words here</div>').some((w) => w.startsWith('content lost: Loose words here')));
+  assert.ok(warns('<ul><li><p>Item</p><pre>code block text</pre></li></ul>').includes('list item content not understood'));
+  const r = run(fixture.replace('</ul>\n  </aside>', '</ul><p>Stray takeaway note</p></aside>'));
+  assert.ok(r.warnings.some((w) => w.startsWith('content lost: Stray takeaway note')));
+});
+
+test('a link around a picture is reported because the link would be lost', () => {
+  const r = run(inProse('<figure><a href="https://example.com/big"><img src="/i.png"></a></figure>'), IMG('/i.png'));
+  assert.ok(r.warnings.some((w) => w === 'content lost: link to https://example.com/big'));
+});
+
+test('only web and mail links are kept; a javascript: link is reported', () => {
+  const r = run(inProse('<p><a href="javascript:alert(1)">bad</a> <a href="mailto:a@example.com">mail</a></p>'));
+  assert.ok(r.warnings.some((w) => w.startsWith('link without a usable href: bad')));
+  const hrefs = linksOf(r).map(([h]) => h);
+  assert.ok(!hrefs.some((h) => h.startsWith('javascript:')));
+  assert.ok(hrefs.includes('mailto:a@example.com'));
+});
+
+test('a picture with an unusable src is reported, not thrown', () => {
+  const r = run(inProse('<figure><img src="http://"></figure>'), {});
+  assert.ok(r.warnings.includes('picture with an unusable src'));
+});
+
+test('a line break in a caption or a heading becomes a space, not joined words', () => {
+  const r = run(inProse('<h2>One<br>Two</h2><figure><img src="/i.png"><figcaption>Cap A<br>Cap B</figcaption></figure>'), IMG('/i.png'));
+  const heading = r.substack.content.find((n) => n.type === 'heading');
+  assert.equal(heading.content.map((c) => c.text).join(''), 'One Two');
+  assert.equal(r.pictures[1].caption, 'Cap A Cap B');
+});
+
+test('Medium keeps a numbered list start number', () => {
+  assert.match(run(inProse('<ol start="3"><li>c</li></ol>')).mediumHtml, /<ol start="3">/);
+});

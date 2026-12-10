@@ -96,3 +96,7 @@ jobs:
       - name: Verify publication presentation and exclusions
         working-directory: react-app
         run: node --test scripts/publication-candidate.test.mjs
+
+      - name: Verify the essay converter for Substack and Medium
+        working-directory: react-app
+        run: node --test scripts/essay-to-platforms/essay_to_platforms.test.mjs
