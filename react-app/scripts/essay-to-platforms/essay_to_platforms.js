@@ -59,8 +59,8 @@ function essayToPlatforms(doc, base, uploads) {
       const abs = safeHref(ch.getAttribute('href'));
       if (abs) m = marks.concat([link(abs)]); else warnings.push('link without a usable href: ' + txt(ch));
     } else if (!INLINE_OK.has(tag)) warnings.push('inline element not understood: ' + tag);
-    else if (tag === 'STRONG' || tag === 'B') m = marks.concat([{ type: 'strong' }]);
-    else if (tag === 'EM' || tag === 'I') m = marks.concat([{ type: 'em' }]);
+    else if (tag === 'STRONG' || tag === 'B') m = marks.some((x) => x.type === 'strong') ? marks : marks.concat([{ type: 'strong' }]);
+    else if (tag === 'EM' || tag === 'I') m = marks.some((x) => x.type === 'em') ? marks : marks.concat([{ type: 'em' }]);
     inline(ch, m, out);
   }
   function inline(node, marks, out) {
@@ -143,6 +143,7 @@ function essayToPlatforms(doc, base, uploads) {
       if (/^H[1-6]$/.test(tag) || tag === 'BUTTON') quoted.push(...strongPara(el));
       else if (tag === 'P') quoted.push(...para(el));
       else if (tag === 'LI' || tag === 'DIV') {
+        if (!txt(el) && el.querySelector('svg,canvas,video')) { warnings.push('part of a figure is a drawing, not text'); return; }
         const pair = labelled(el, inChat ? 'strong' : 'em');
         if (pair) quoted.push(pair);
         else if (!el.children.length) quoted.push(...para(el));
@@ -210,51 +211,10 @@ function essayToPlatforms(doc, base, uploads) {
   if (!header) warnings.push('title header not found');
   else {
     const hero = [...header.parentElement.children].find((c) => c.tagName === 'FIGURE');
-    if (hero) { content.push(...block(hero)); regions.push(hero); }  }
+    if (hero) { content.push(...block(hero)); regions.push(hero); }
+  }
   if (!prose) warnings.push('post body (.post-prose) not found');
   else { [...prose.children].forEach((c) => content.push(...block(c))); regions.push(prose); }
-
-  // Audit: every text node and link in the converted regions must be in the output. This catches
-  // anything the rules above dropped without saying so (loose text, links around pictures, and so on).
-  const outText = [];
-  const outLinks = new Map(); // href -> stripped text of every run carrying that link
-  const collect = (n) => {
-    if (n.type === 'text') outText.push(n.text);
-    (n.marks || []).forEach((m) => {
-      if (m.type !== 'link') return;
-      if (!outLinks.has(m.attrs.href)) outLinks.set(m.attrs.href, []);
-      outLinks.get(m.attrs.href).push((n.text || '').replace(/\s+/g, ''));
-    });
-    (n.content || []).forEach(collect);
-  };
-  content.forEach(collect);
-  const hay = outText.join('').replace(/\s+/g, '');
-  const lost = [];
-  const audit = (el) => {
-    for (const n of el.childNodes) {
-      if (n.nodeType === 3) {
-        const t = n.textContent.replace(/\s+/g, '');
-        if (t && !hay.includes(t)) lost.push(ws(n.textContent).trim());
-      } else if (n.nodeType === 1) {
-        const tag = n.tagName.toUpperCase();
-        if (/^(SVG|SCRIPT|STYLE|BUTTON|H1)$/.test(tag)) continue; // the title is not part of the body
-        if (tag === 'A' && (txt(n) || n.querySelector('img'))) {
-          const abs = safeHref(n.getAttribute('href'));
-          if (abs) {
-            // The same address can appear many times on a page, so match the link text too.
-            const runs = outLinks.get(abs) || [];
-            const first = textOf(n).replace(/\s+/g, '');
-            const probe = first ? first.slice(0, 12) : '';
-            if (!runs.length || (probe && !runs.some((r) => r.includes(probe) || (r && probe.includes(r))))) lost.push('link to ' + abs);
-          }
-        }
-        audit(n);
-      }
-    }
-  };
-  regions.forEach(audit);
-  lost.slice(0, 8).forEach((w) => warnings.push('content lost: ' + w.slice(0, 80)));
-  if (lost.length > 8) warnings.push('content lost: and ' + (lost.length - 8) + ' more');
 
   // Medium paste HTML. Pictures are not pasteable there, so they are listed for upload.
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -263,11 +223,13 @@ function essayToPlatforms(doc, base, uploads) {
     return (n.marks || []).reduceRight((h, m) => m.type === 'link' ? '<a href="' + esc(m.attrs.href) + '">' + h + '</a>' : '<' + m.type + '>' + h + '</' + m.type + '>', esc(n.text));
   };
   const inl = (n) => (n.content || []).map(run).join('');
+  // A heading line is already bold in Medium, so its bold mark is dropped but its links and emphasis stay.
+  const inlHead = (n) => (n.content || []).map((c) => run(c.type === 'text' ? Object.assign({}, c, { marks: (c.marks || []).filter((m) => m.type !== 'strong') }) : c)).join('');
   const pictures = [];
   const medium = (n, i) => {
     if (n.type === 'paragraph') {
       const label = i === 0 && n.content.length === 1 && takeaways;
-      return label ? '<h4>' + esc(n.content[0].text) + '</h4>' : '<p>' + inl(n) + '</p>';
+      return label ? '<h4>' + inlHead(n) + '</h4>' : '<p>' + inl(n) + '</p>';
     }
     if (n.type === 'heading') { const t = n.attrs.level === 2 ? 'h3' : 'h4'; return '<' + t + '>' + inl(n) + '</' + t + '>'; }
     if (n.type === 'horizontal_rule') return '<hr>';
@@ -278,13 +240,63 @@ function essayToPlatforms(doc, base, uploads) {
     }
     if (n.type === 'blockquote') {
       const head = (p) => p.content.length === 1 && p.content[0].type === 'text' && (p.content[0].marks || []).some((m) => m.type === 'strong');
-      return n.content.map((p, j) => (n.attrs && n.attrs.callout && j === 0 && head(p) ? '<h4>' + esc(p.content[0].text) + '</h4>' : '<blockquote>' + inl(p) + '</blockquote>')).join('');
+      return n.content.map((p, j) => (n.attrs && n.attrs.callout && j === 0 && head(p) ? '<h4>' + inlHead(p) + '</h4>' : '<blockquote>' + inl(p) + '</blockquote>')).join('');
     }
-    if (n.type === 'captionedImage') { pictures.push({ alt: n.content[0].attrs.alt, caption: n.content[1] ? n.content[1].content.map((c) => c.text).join('') : '' }); return ''; }
+    if (n.type === 'captionedImage') {
+      const cap = n.content[1];
+      // `caption` is plain text; `captionHtml` keeps the caption's links for pasting.
+      pictures.push({ alt: n.content[0].attrs.alt, caption: cap ? cap.content.map((c) => c.text).join('') : '', captionHtml: cap ? inl(cap) : '' });
+      return '';
+    }
     warnings.push('no Medium rule for ' + n.type);
     return '';
   };
   const mediumHtml = content.map(medium).join('');
   const substack = { type: 'doc', content: content.map((n) => (n.type === 'blockquote' ? { type: n.type, content: n.content } : n)) };
+  // Audit: every text node and link in the converted regions must be in BOTH outputs, counted by occurrence,
+  // so repeated words cannot hide a loss. This catches anything the rules above dropped without saying so.
+  const strip = (t) => t.replace(/\s+/g, '');
+  const srcTexts = [];
+  const srcLinks = [];
+  const gather = (el) => {
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) { const t = strip(n.textContent); if (t) srcTexts.push({ t, shown: ws(n.textContent).trim() }); }
+      else if (n.nodeType === 1) {
+        const tag = n.tagName.toUpperCase();
+        if (/^(SVG|SCRIPT|STYLE|BUTTON|H1)$/.test(tag)) continue; // the title is not part of the body
+        if (tag === 'A' && (txt(n) || n.querySelector('img'))) {
+          const abs = safeHref(n.getAttribute('href'));
+          if (abs) srcLinks.push({ href: abs, probe: strip(textOf(n)).slice(0, 12) });
+        }
+        gather(n);
+      }
+    }
+  };
+  regions.forEach(gather);
+  srcTexts.sort((x, y) => y.t.length - x.t.length); // longest first, so a short phrase cannot eat part of a longer one
+  const check = (label, hay, runs) => {
+    const lost = [];
+    srcTexts.forEach((s) => { const i = hay.indexOf(s.t); if (i < 0) lost.push(s.shown); else hay = hay.slice(0, i) + hay.slice(i + s.t.length); });
+    srcLinks.forEach((l) => {
+      const i = runs.findIndex((r) => r.href === l.href && (!l.probe ? false : (r.t.includes(l.probe) || (r.t && l.probe.includes(r.t)))));
+      if (i < 0) lost.push('link to ' + l.href); else runs.splice(i, 1);
+    });
+    lost.slice(0, 8).forEach((w) => warnings.push(label + w.slice(0, 80)));
+    if (lost.length > 8) warnings.push(label + 'and ' + (lost.length - 8) + ' more');
+  };
+  const subText = [];
+  const subRuns = [];
+  const collect = (n) => {
+    if (n.type === 'text') subText.push(n.text);
+    (n.marks || []).forEach((m) => { if (m.type === 'link') subRuns.push({ href: m.attrs.href, t: strip(n.text || '') }); });
+    (n.content || []).forEach(collect);
+  };
+  content.forEach(collect);
+  check('content lost: ', strip(subText.join('')), subRuns);
+  // Medium: parse the HTML and the picture captions back, and compare the same way.
+  const box = doc.createElement('div');
+  box.innerHTML = mediumHtml + pictures.map((p) => '<p>' + p.captionHtml + '</p>').join('');
+  check('Medium output lost: ', strip(box.textContent), [...box.querySelectorAll('a[href]')].map((a) => ({ href: a.getAttribute('href'), t: strip(a.textContent) })));
+
   return { substack, mediumHtml, pictures, warnings };
 }

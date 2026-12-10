@@ -2,7 +2,7 @@
 
 `essay_to_platforms.js` turns a rendered essay on this site into a Substack body (editor JSON) and Medium paste HTML. It runs in the browser on the live post: `essayToPlatforms(document, location.href, uploads)`, where `uploads` maps each absolute image URL to `{url, w, h}` from Substack's image upload. The file is one plain function with no imports so the same text can be pasted into a browser console. The tests and the dry run load it as text for that reason.
 
-It fails closed. Anything it does not understand is added to `warnings`. After converting, it also checks that every text node and link in the title figure, the Key takeaways box and the post body is in the output, and warns on anything missing. Do not publish while `warnings` is not empty.
+It fails closed. Anything it does not understand is added to `warnings`. After converting, it also checks that every text node and link in the Key takeaways box, the hero figure and the post body is in both outputs, the Substack body and the Medium HTML (picture captions included), counted by occurrence so repeated words cannot hide a loss, and warns on anything missing. Medium has no picture upload by paste, so `pictures` lists each picture with its `caption` as plain text and `captionHtml` with the caption's links. Do not publish while `warnings` is not empty.
 
 Formatting rules it keeps (found when the Constara launch post cross-posted badly):
 
@@ -29,7 +29,7 @@ The dry run writes nothing online. It prints the warnings and counts, checks the
 
 ## What it reports instead of converting
 
-Nested lists, inline elements it has no mapping for (code, superscript, strikethrough and similar), boxed-note content other than headings and paragraphs, list items holding code blocks, quotations or pictures, figures with more than one picture, figures that are drawings, links with no usable address (only web and mail links are kept), a picture with an unusable address, a missing title header or post body, and any text or link it dropped. H4 in the body is treated as a sub-heading like H3. Medium has no marker for where a picture goes: `pictures` lists them in page order for manual placement.
+Nested lists, inline elements it has no mapping for (code, superscript, strikethrough and similar), boxed-note content other than headings and paragraphs, list items holding code blocks, quotations or pictures, figures with more than one picture, figures that are drawings, links with no usable address (only web and mail links are kept), a picture with an unusable address, a missing title header or post body, and any text or link it dropped. A `<button>` in the post body is not converted and not reported; buttons inside a text mock-up are kept as a line. H4 in the body is treated as a sub-heading like H3. Medium has no marker for where a picture goes: `pictures` lists them in page order for manual placement.
 
 ## Order and what is not converted
 

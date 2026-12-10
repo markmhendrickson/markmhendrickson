@@ -262,3 +262,37 @@ test('the Key takeaways box comes before the hero picture on purpose', () => {
   const kinds = r.substack.content.map((n) => n.type);
   assert.ok(kinds.indexOf('bullet_list') < kinds.indexOf('captionedImage'));
 });
+
+// Review round 4 (Sites): Medium links, repeated text, double bold, drawings in a div.
+test('Medium keeps links in picture captions (captionHtml) and in boxed-note headings', () => {
+  const r = run(inProse('<figure><img src="/i.png"><figcaption><span class="essay-paper-label"><a href="https://example.com/label">Attendance</a></span> text</figcaption></figure><aside><h4><a href="https://example.com/h">Linked note</a></h4><p>Body.</p></aside>'), IMG('/i.png'));
+  assert.deepEqual(r.warnings, []);
+  assert.match(r.pictures[1].captionHtml, /<a href="https:\/\/example.com\/label">/);
+  assert.equal(r.pictures[1].caption, 'Attendance text');
+  assert.match(r.mediumHtml, /<h4><a href="https:\/\/example.com\/h">Linked note<\/a><\/h4>/);
+});
+
+test('repeated text cannot hide a loss: a dropped phrase that also starts a longer one is reported', () => {
+  const r = run(inProse('<div>Read more<p>Read more about it</p></div>'));
+  assert.ok(r.warnings.some((w) => w.startsWith('content lost: Read more')));
+});
+
+test('a sentence used twice is counted twice', () => {
+  const r = run(inProse('<div>Same words here<p>Same words here</p></div>'));
+  assert.ok(r.warnings.some((w) => w.startsWith('content lost: Same words here')));
+});
+
+test('a picture link is still reported when its address is linked elsewhere on the page', () => {
+  const r = run(inProse('<p><a href="https://example.com/big">Big</a></p><figure><a href="https://example.com/big"><img src="/i.png"></a></figure>'), IMG('/i.png'));
+  assert.ok(r.warnings.includes('content lost: link to https://example.com/big'));
+});
+
+test('bold inside an already bold heading does not get a second bold mark', () => {
+  const r = run(inProse('<aside><h4><strong>Bold head</strong></h4><p>Body.</p></aside>'));
+  const note = r.substack.content.find((n) => n.type === 'blockquote' && n.content[0].content[0].text === 'Bold head');
+  assert.equal(note.content[0].content[0].marks.filter((m) => m.type === 'strong').length, 1);
+});
+
+test('a drawing in a figure part with no text is reported, an icon beside text is not', () => {
+  assert.ok(warns('<figure><figcaption><p>Fig</p><p>Cap</p></figcaption><div><div><svg viewBox="0 0 4 4"></svg></div><div><p>Some text</p></div></div></figure>').includes('part of a figure is a drawing, not text'));
+});
