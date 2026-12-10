@@ -68,8 +68,13 @@ function essayToPlatforms(doc, base, uploads) {
     return out;
   }
   function trim(a) {
+    // Leading and trailing spaces and line breaks go, so a paragraph holding only a <br> is empty and dropped.
+    while (a.length && a[0].type === 'hard_break') a.shift();
+    while (a.length && a[a.length - 1].type === 'hard_break') a.pop();
     while (a.length && a[0].type === 'text') { a[0].text = a[0].text.replace(/^\s+/, ''); if (a[0].text) break; a.shift(); }
     while (a.length && a[a.length - 1].type === 'text') { const l = a[a.length - 1]; l.text = l.text.replace(/\s+$/, ''); if (l.text) break; a.pop(); }
+    while (a.length && a[0].type === 'hard_break') a.shift();
+    while (a.length && a[a.length - 1].type === 'hard_break') a.pop();
     return a;
   }
   const para = (el, marks) => { const c = trim(inline(el, marks || [], [])); return c.length ? [P(c)] : []; };
@@ -86,7 +91,8 @@ function essayToPlatforms(doc, base, uploads) {
       return { type: 'list_item', content: ps.length ? ps.flatMap((p) => para(p)) : para(li) };
     }).filter((i) => i.content.length);
     if (!items.length) return [];
-    return [Object.assign({ type: ordered ? 'ordered_list' : 'bullet_list', content: items }, ordered ? { attrs: { start: parseInt(el.getAttribute('start'), 10) || 1 } } : {})];
+    const start = parseInt(el.getAttribute('start'), 10);
+    return [Object.assign({ type: ordered ? 'ordered_list' : 'bullet_list', content: items }, ordered ? { attrs: { start: Number.isNaN(start) ? 1 : start } } : {})];
   }
 
   function imageFigure(f, img) {
@@ -204,8 +210,7 @@ function essayToPlatforms(doc, base, uploads) {
   if (!header) warnings.push('title header not found');
   else {
     const hero = [...header.parentElement.children].find((c) => c.tagName === 'FIGURE');
-    if (hero) { content.push(...block(hero)); regions.push(hero); }
-  }
+    if (hero) { content.push(...block(hero)); regions.push(hero); }  }
   if (!prose) warnings.push('post body (.post-prose) not found');
   else { [...prose.children].forEach((c) => content.push(...block(c))); regions.push(prose); }
 
@@ -232,7 +237,7 @@ function essayToPlatforms(doc, base, uploads) {
         if (t && !hay.includes(t)) lost.push(ws(n.textContent).trim());
       } else if (n.nodeType === 1) {
         const tag = n.tagName.toUpperCase();
-        if (/^(SVG|SCRIPT|STYLE|BUTTON)$/.test(tag)) continue;
+        if (/^(SVG|SCRIPT|STYLE|BUTTON|H1)$/.test(tag)) continue; // the title is not part of the body
         if (tag === 'A' && (txt(n) || n.querySelector('img'))) {
           const abs = safeHref(n.getAttribute('href'));
           if (abs) {
@@ -268,7 +273,7 @@ function essayToPlatforms(doc, base, uploads) {
     if (n.type === 'horizontal_rule') return '<hr>';
     if (n.type === 'bullet_list' || n.type === 'ordered_list') {
       const t = n.type === 'bullet_list' ? 'ul' : 'ol';
-      const start = n.attrs && n.attrs.start > 1 ? ' start="' + n.attrs.start + '"' : '';
+      const start = n.attrs && n.attrs.start !== 1 ? ' start="' + n.attrs.start + '"' : '';
       return '<' + t + start + '>' + n.content.map((li) => '<li>' + li.content.map(inl).join('<br>') + '</li>').join('') + '</' + t + '>';
     }
     if (n.type === 'blockquote') {

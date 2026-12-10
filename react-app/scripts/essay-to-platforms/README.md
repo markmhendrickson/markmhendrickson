@@ -31,6 +31,10 @@ The dry run writes nothing online. It prints the warnings and counts, checks the
 
 Nested lists, inline elements it has no mapping for (code, superscript, strikethrough and similar), boxed-note content other than headings and paragraphs, list items holding code blocks, quotations or pictures, figures with more than one picture, figures that are drawings, links with no usable address (only web and mail links are kept), a picture with an unusable address, a missing title header or post body, and any text or link it dropped. H4 in the body is treated as a sub-heading like H3. Medium has no marker for where a picture goes: `pictures` lists them in page order for manual placement.
 
+## Order and what is not converted
+
+The output starts with the Key takeaways box, then the hero picture, then the post body. That is the order a Substack post is built in and it is deliberate; it differs from the page, where the hero comes first. Anything in the title header besides the title and the hero figure (a subtitle, a call-to-action link, a date) is not converted. Add it by hand if the post needs it.
+
 ## Which posts convert
 
 Most older posts will not convert. Run on 95 saved live posts, only 19 came out with no warning. The common stops are inline code, quotations, code blocks, and posts with no Key takeaways box. They stop safely with a warning. Pasting into the real Substack and Medium editors has not been tested here.

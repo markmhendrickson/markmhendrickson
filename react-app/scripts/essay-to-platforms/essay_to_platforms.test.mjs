@@ -236,3 +236,29 @@ test('a line break in a caption or a heading becomes a space, not joined words',
 test('Medium keeps a numbered list start number', () => {
   assert.match(run(inProse('<ol start="3"><li>c</li></ol>')).mediumHtml, /<ol start="3">/);
 });
+
+// Review round 3 (Waxwing, via Sites).
+test('a paragraph holding only a line break is dropped, not kept as an empty paragraph', () => {
+  const r = run(inProse('<p><br></p><p>kept</p>'));
+  let empty = 0;
+  walk(r.substack, (n) => { if (n.type === 'paragraph' && !(n.content || []).length) empty += 1; });
+  assert.equal(empty, 0);
+  assert.doesNotMatch(r.mediumHtml, /<p><br><\/p>/);
+});
+
+test('a numbered list starting at 0 keeps its start in both outputs', () => {
+  const r = run(inProse('<ol start="0"><li>zero</li></ol>'));
+  assert.equal(r.substack.content.find((n) => n.type === 'ordered_list').attrs.start, 0);
+  assert.match(r.mediumHtml, /<ol start="0">/);
+});
+
+test('boxed-note text outside headings and paragraphs is reported, not dropped', () => {
+  const r = run(inProse('<aside><h4>Note</h4><p>Kept.</p>Loose words in the note</aside>'));
+  assert.ok(r.warnings.some((w) => w.startsWith('content lost: Loose words in the note')));
+});
+
+test('the Key takeaways box comes before the hero picture on purpose', () => {
+  const r = run();
+  const kinds = r.substack.content.map((n) => n.type);
+  assert.ok(kinds.indexOf('bullet_list') < kinds.indexOf('captionedImage'));
+});
