@@ -29,7 +29,7 @@ The dry run writes nothing online. It prints the warnings and counts, checks the
 
 ## What it reports instead of converting
 
-Nested lists, inline elements it has no mapping for (code, superscript, strikethrough and similar), boxed-note content other than headings and paragraphs, list items holding code blocks, quotations or pictures, figures with more than one picture, figures that are drawings, links with no usable address (only web and mail links are kept), a picture with an unusable address, a missing title header or post body, and any text or link it dropped. A `<button>` in the post body is not converted and not reported; buttons inside a text mock-up are kept as a line. H4 in the body is treated as a sub-heading like H3. Medium has no marker for where a picture goes: `pictures` lists them in page order for manual placement.
+Nested lists, inline elements it has no mapping for (code, superscript, strikethrough and similar), boxed-note content other than headings and paragraphs, list items holding code blocks, quotations or pictures, figures with more than one picture, figures that are drawings, links with no usable address (only web and mail links are kept), a picture with an unusable address, a missing title header or post body, and any text or link it dropped. A `<button>` holding a picture (how the site renders a body picture) is converted as a picture; a button with text in the post body is reported, while buttons inside a text mock-up are kept as a line. Every picture on the page must be in the output, or it warns. H4 in the body is treated as a sub-heading like H3. Medium has no marker for where a picture goes: `pictures` lists them in page order for manual placement.
 
 ## Order and what is not converted
 

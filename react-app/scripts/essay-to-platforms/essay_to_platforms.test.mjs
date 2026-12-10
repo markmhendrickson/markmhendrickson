@@ -1,4 +1,4 @@
-// Tests for essay_to_platforms.js. Run from react-app: node --test scripts/essay-to-platforms/
+// Tests for essay_to_platforms.js. Run from react-app: node --test scripts/essay-to-platforms/essay_to_platforms.test.mjs
 // jsdom is a devDependency of this site (npm ci). To use another install, set JSDOM_PATH to its path.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -295,4 +295,33 @@ test('bold inside an already bold heading does not get a second bold mark', () =
 
 test('a drawing in a figure part with no text is reported, an icon beside text is not', () => {
   assert.ok(warns('<figure><figcaption><p>Fig</p><p>Cap</p></figcaption><div><div><svg viewBox="0 0 4 4"></svg></div><div><p>Some text</p></div></div></figure>').includes('part of a figure is a drawing, not text'));
+});
+
+// Review round 5: body pictures are rendered as <p><button><img></button></p>.
+test('a picture inside a button in a paragraph is converted as a picture', () => {
+  const r = run(inProse('<p>Intro.</p><p><button><img src="/a.png" alt="A"></button></p>'), IMG('/a.png'));
+  assert.deepEqual(r.warnings, []);
+  assert.equal(r.pictures.length, 2); // the fixture hero plus this one
+  assert.equal(r.pictures[1].alt, 'A');
+});
+
+test('a button with text in the post body is reported', () => {
+  assert.ok(warns('<p>Intro.</p><p><button>Buy now</button></p>').includes('button not converted: Buy now'));
+});
+
+test('every picture on the page must be in the output', () => {
+  const r = run(inProse('<p>Words <img src="/a.png"></p>'), IMG('/a.png'));
+  assert.ok(r.warnings.some((w) => w.startsWith('pictures lost: the page has 2, the output has 1')));
+});
+
+test('the dry run reports a malformed picture address instead of crashing', async () => {
+  const { execFileSync, spawnSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'essay-dry-'));
+  const page = path.join(dir, 'page.html');
+  fs.writeFileSync(page, inProse('<figure><img src="http://"></figure>'));
+  const r = spawnSync(process.execPath, [path.join(here, 'dryrun_essay.cjs'), page, BASE], { env: process.env, encoding: 'utf8' });
+  assert.equal(r.status, 1, r.stderr);
+  assert.match(r.stdout, /picture with an unusable src/);
+  assert.doesNotMatch(r.stderr, /TypeError|Invalid URL/);
 });

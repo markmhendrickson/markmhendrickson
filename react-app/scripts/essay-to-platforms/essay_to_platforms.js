@@ -52,7 +52,8 @@ function essayToPlatforms(doc, base, uploads) {
     }
     if (ch.nodeType !== 1) return;
     const tag = ch.tagName.toUpperCase();
-    if (tag === 'SVG' || tag === 'SCRIPT' || tag === 'BUTTON') return;
+    if (tag === 'SVG' || tag === 'SCRIPT') return;
+    if (tag === 'BUTTON') { if (txt(ch) || ch.querySelector('img')) warnings.push('button not converted: ' + txt(ch).slice(0, 40)); return; }
     if (tag === 'BR') { out.push(BR); return; }
     let m = marks;
     if (tag === 'A') {
@@ -171,10 +172,16 @@ function essayToPlatforms(doc, base, uploads) {
     return inner.length ? [{ type: 'blockquote', attrs: { callout: true }, content: inner }] : [];
   }
 
+  // The site renders a body picture as <p><button><img></button></p>; that is a picture, not a button.
+  function paragraphPicture(el) {
+    if (txt(el)) { warnings.push('picture inside a paragraph that also has text'); return para(el); }
+    return imageFigure(el, el.querySelector('img'));
+  }
+
   function block(el) {
     const tag = el.tagName.toUpperCase();
     switch (tag) {
-      case 'P': return para(el);
+      case 'P': return el.querySelector('img') ? paragraphPicture(el) : para(el);
       case 'H2': return heading(el, 2);
       case 'H3': case 'H4': return heading(el, 3);
       case 'HR': return [{ type: 'horizontal_rule' }];
@@ -194,7 +201,13 @@ function essayToPlatforms(doc, base, uploads) {
         if (!blocky && el.querySelector('table,blockquote,img,pre')) { warnings.push('element not understood inside a div'); return []; }
         return blocky ? [...el.children].flatMap(block) : para(el);
       }
-      case 'SVG': case 'SCRIPT': case 'STYLE': case 'BUTTON': return [];
+      case 'BUTTON': {
+        const img = el.querySelector('img');
+        if (img) return imageFigure(el, img);
+        if (txt(el)) warnings.push('button not converted: ' + txt(el).slice(0, 40));
+        return [];
+      }
+      case 'SVG': case 'SCRIPT': case 'STYLE': return [];
       default: warnings.push('element not understood: ' + tag); return [];
     }
   }
@@ -273,6 +286,12 @@ function essayToPlatforms(doc, base, uploads) {
     }
   };
   regions.forEach(gather);
+  const srcImgs = new Set();
+  regions.forEach((r) => r.querySelectorAll('img').forEach((i) => srcImgs.add(i)));
+  let outImgs = 0;
+  const countImgs = (n) => { if (n.type === 'captionedImage') outImgs += 1; (n.content || []).forEach(countImgs); };
+  content.forEach(countImgs);
+  if (srcImgs.size !== outImgs) warnings.push('pictures lost: the page has ' + srcImgs.size + ', the output has ' + outImgs);
   srcTexts.sort((x, y) => y.t.length - x.t.length); // longest first, so a short phrase cannot eat part of a longer one
   const check = (label, hay, runs) => {
     const lost = [];

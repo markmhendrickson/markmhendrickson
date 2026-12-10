@@ -11,7 +11,7 @@ const doc = new JSDOM(html, { url: base }).window.document;
 const code = fs.readFileSync(path.join(__dirname, 'essay_to_platforms.js'), 'utf8');
 const convert = new Function('URL', code + '\nreturn essayToPlatforms;')(URL);
 const uploads = {};
-doc.querySelectorAll('img').forEach((i) => { uploads[new URL(i.getAttribute('src'), base).href] = { url: 'x', w: 1, h: 1 }; });
+doc.querySelectorAll('img').forEach((i) => { try { uploads[new URL(i.getAttribute('src'), base).href] = { url: 'x', w: 1, h: 1 }; } catch (e) { /* the converter reports an unusable src */ } });
 const r = convert(doc, base, uploads);
 const types = {}; let text = ''; let links = 0; let hbCaption = 0; let strongBodies = 0; let empty = 0;
 const walk = (n, parent) => {
