@@ -27,6 +27,19 @@ test('manual alias rebuild is default-branch confined and serialized with ordina
   assert.ok(workflow.indexOf('Refuse a superseded workflow run before publishing') > workflow.indexOf('name: Upload artifact'))
   assert.ok(workflow.indexOf('Refuse a superseded workflow run before publishing') < workflow.indexOf('      - name: Deploy to GitHub Pages'))
   assert.doesNotMatch(workflow, /actions: read|actions: write/)
+
+  // Both guards must run in the deploy job after the artifact wait, immediately before deploy-pages.
+  const deployJob = workflow.slice(workflow.indexOf('\n  deploy:\n'))
+  const at = name => deployJob.indexOf(`      - name: ${name}\n`)
+  const wait = at('Wait for the github-pages artifact to be listed')
+  const publish = at('Deploy to GitHub Pages')
+  assert.ok(wait > -1 && publish > wait)
+  for (const guard of ['Refuse an outdated source before publishing', 'Refuse a superseded workflow run before publishing']) {
+    assert.equal(deployJob.split(`      - name: ${guard}\n`).length - 1, 1, `${guard} must appear once in the deploy job`)
+    assert.ok(at(guard) > wait, `${guard} must come after the wait`)
+    assert.ok(at(guard) < publish, `${guard} must come before deploy-pages`)
+  }
+  assert.ok(deployJob.slice(wait, publish).split('      - name:').length === 4, 'only the wait and the two guards sit before deploy-pages')
 })
 
 const env = {
