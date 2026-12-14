@@ -5,7 +5,7 @@ import { Layout as SharedLayout } from '@shared/components/Layout'
 import { Home, FileText, Share2, Clock, Bot, Briefcase, TrendingUp, CalendarPlus } from 'lucide-react'
 import { ArrowRight, FileCheck2, Network, type LucideIcon } from 'lucide-react'
 import { useLocale } from '@/i18n/LocaleContext'
-import { localeToOgLocale, localeToLanguageName, localeToLanguageTag, supportedLocales } from '@/i18n/config'
+import { localeToLanguageName, localeToLanguageTag, supportedLocales } from '@/i18n/config'
 import { localizePath, saveLocale, stripLocaleFromPath } from '@/i18n/routing'
 import { getLocalizedPublicPosts, getPostIdentity } from '@/lib/postsLocaleData'
 import { findUnlistedPost } from '@/lib/unlistedPosts'
@@ -191,7 +191,6 @@ export function Layout({ children }: LayoutProps) {
           <meta name="description" content={defaultDescription} />
           <meta name="author" content="Mark Hendrickson" />
           <link rel="canonical" href={defaultUrl} />
-          <meta property="og:locale" content={localeToOgLocale[locale]} />
           {supportedLocales.map((altLocale) => (
             <link
               key={altLocale}
