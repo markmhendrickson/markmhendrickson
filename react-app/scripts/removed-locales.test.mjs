@@ -78,7 +78,10 @@ function metaContents(html, property) {
 }
 
 test('each prerendered page carries exactly one og:locale for its language, with the other locales as alternates', () => {
+  // dist/p/ holds only the generated short-link redirect stubs (noindex, no Open
+  // Graph tags; generate-short-links.mjs rewrites that directory), not pages of the site.
   const pages = prerenderedPages(dist)
+    .filter((file) => !path.relative(dist, file).startsWith(`p${path.sep}`))
   const counts = { en: 0, es: 0, ca: 0 }
   for (const file of pages) {
     const route = path.relative(dist, file)
