@@ -3,5 +3,6 @@ Content-Signal: search=yes,ai-input=yes,ai-train=no
 Allow: /
 Disallow: /raw/
 Disallow: /api/
+Disallow: /withings-callback/
 
 Sitemap: https://markmhendrickson.com/sitemap.xml
