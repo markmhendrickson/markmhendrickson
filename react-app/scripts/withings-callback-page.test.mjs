@@ -19,7 +19,7 @@ const requiredMeta = [
   `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
 ]
 
-const forbiddenTags = ['<script', '<form', '<a ', '<a>', '<link', '<img', '<iframe']
+const forbiddenTag = /<(script|form|a|link|img|iframe|object|embed|base|meta\s+http-equiv="refresh")[\s>\/]/i
 
 test('the callback page carries every required meta tag', () => {
   const html = readPage()
@@ -28,8 +28,8 @@ test('the callback page carries every required meta tag', () => {
 })
 
 test('the callback page contains no scripts, forms, links, images or frames', () => {
-  const html = readPage().toLowerCase()
-  for (const tag of forbiddenTags) assert.ok(!html.includes(tag), `forbidden ${tag} present`)
+  const match = forbiddenTag.exec(readPage())
+  assert.equal(match, null, `forbidden tag present: ${match && match[0]}`)
 })
 
 test('the callback page shows the instruction sentence verbatim', () => {
@@ -46,6 +46,7 @@ test('robots.txt disallows the callback path', () => {
 
 test('a build ships the page and keeps it out of the sitemap', { skip: !fs.existsSync(distDir) && 'no dist/ build' }, () => {
   assert.ok(fs.existsSync(path.join(distDir, 'withings-callback/index.html')), 'dist page missing')
+  assert.equal(fs.readFileSync(path.join(distDir, 'withings-callback/index.html'), 'utf8'), readPage(), 'the build ships the page byte for byte')
   const sitemapPath = path.join(distDir, 'sitemap.xml')
   assert.ok(fs.existsSync(sitemapPath), 'dist/sitemap.xml missing')
   assert.ok(!fs.readFileSync(sitemapPath, 'utf8').includes('withings-callback'), 'sitemap lists the callback page')
