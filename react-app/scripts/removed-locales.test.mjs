@@ -59,3 +59,48 @@ test('client and SSR bundles exclude retired locale metadata and translated post
     if (phrase) assert(!js.includes(phrase), `${locale}: localized post body excluded from JS`)
   }
 })
+
+const ogLocaleByLocale = { en: 'en_US', es: 'es_ES', ca: 'ca_ES' }
+
+function prerenderedPages(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) return entry.name === 'server' ? [] : prerenderedPages(full)
+    return entry.name === 'index.html' ? [full] : []
+  })
+}
+
+function metaContents(html, property) {
+  return [...html.matchAll(/<meta\b[^>]*>/g)]
+    .map((match) => match[0])
+    .filter((tag) => tag.includes(`property="${property}"`))
+    .map((tag) => /content="([^"]*)"/.exec(tag)?.[1])
+}
+
+test('each prerendered page carries exactly one og:locale for its language, with the other locales as alternates', () => {
+  // dist/p/ holds only the generated short-link redirect stubs (noindex, no Open
+  // Graph tags; generate-short-links.mjs rewrites that directory), not pages of the site.
+  const pages = prerenderedPages(dist)
+    .filter((file) => !path.relative(dist, file).startsWith(`p${path.sep}`))
+  const counts = { en: 0, es: 0, ca: 0 }
+  for (const file of pages) {
+    const route = path.relative(dist, file)
+    const locale = buildLocales.find((code) => code !== 'en' && route.startsWith(`${code}${path.sep}`)) ?? 'en'
+    const html = fs.readFileSync(file, 'utf8')
+    const expected = ogLocaleByLocale[locale]
+    assert.deepEqual(metaContents(html, 'og:locale'), [expected], `${route}: one og:locale ${expected}`)
+    const alternates = Object.values(ogLocaleByLocale).filter((value) => value !== expected).sort()
+    assert.deepEqual(metaContents(html, 'og:locale:alternate').sort(), alternates, `${route}: og:locale:alternate lists only the other locales`)
+    counts[locale] += 1
+  }
+  for (const locale of buildLocales) assert(counts[locale] > 0, `${locale}: prerendered pages checked`)
+  const constara = {
+    'es/posts/lanzamiento-de-constara/index.html': 'es_ES',
+    'ca/posts/launching-constara/index.html': 'ca_ES',
+    'posts/launching-constara/index.html': 'en_US',
+  }
+  for (const [page, expected] of Object.entries(constara)) {
+    const html = fs.readFileSync(path.join(dist, page), 'utf8')
+    assert.deepEqual(metaContents(html, 'og:locale'), [expected], `${page}: og:locale ${expected}`)
+  }
+})
