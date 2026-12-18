@@ -71,6 +71,10 @@ jobs:
           CHECK_SHORT_LINKS_BUILD: "1"
         run: npm run test:short-links
 
+      - name: Verify the static Withings callback page ships, stays out of the sitemap and keeps its safety headers
+        working-directory: react-app
+        run: node --test scripts/withings-callback-page.test.mjs
+
       - name: Verify essay publication, aliases, and overhead artwork
         working-directory: react-app
         run: |

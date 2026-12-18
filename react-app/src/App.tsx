@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { StaticRouter } from 'react-router-dom/server'
 import { useEffect, useState } from 'react'
+import { Helmet } from 'react-helmet-async'
 import { Layout } from './components/Layout'
 import ErrorBoundary from '@shared/components/ErrorBoundary'
 import Timeline from './pages/Timeline'
@@ -23,8 +24,10 @@ import SeriesIndex from './pages/SeriesIndex'
 import TestError from './pages/TestError'
 import {
   defaultLocale,
+  localeToOgLocale,
   nonDefaultLocales,
   removedLocales,
+  supportedLocales,
   type SupportedLocale,
 } from './i18n/config'
 import { LocaleProvider, useLocale } from './i18n/LocaleContext'
@@ -76,9 +79,23 @@ function PreferredLocaleAppRoutes() {
   return <Navigate replace to={`${target}${location.search}${location.hash}`} />
 }
 
+function OpenGraphLocale({ locale }: { locale: SupportedLocale }) {
+  return (
+    <Helmet>
+      <meta property="og:locale" content={localeToOgLocale[locale]} />
+      {supportedLocales
+        .filter((altLocale) => altLocale !== locale)
+        .map((altLocale) => (
+          <meta key={altLocale} property="og:locale:alternate" content={localeToOgLocale[altLocale]} />
+        ))}
+    </Helmet>
+  )
+}
+
 function LocalizedAppRoutes({ locale }: { locale: SupportedLocale }) {
   return (
     <LocaleProvider locale={locale}>
+      <OpenGraphLocale locale={locale} />
       <Routes>
         <Route index element={<Layout><Home /></Layout>} />
         <Route path="about" element={<Navigate to={localizePath('/', locale)} replace />} />
