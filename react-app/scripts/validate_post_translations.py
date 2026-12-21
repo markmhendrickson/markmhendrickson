@@ -16,19 +16,22 @@ PRODUCTION_SETTINGS = ROOT / ".env.production"
 
 
 def build_locales() -> tuple[str, ...]:
-    """Languages the production site is built in: the setting scripts/build-locales.mjs reads."""
-    match = re.search(
-        r"^VITE_WEBSITE_LOCALES=(.+)$", PRODUCTION_SETTINGS.read_text(encoding="utf-8"), re.M
-    )
-    locales = tuple(part.strip() for part in match.group(1).split(",")) if match else ()
-    # Refuse a setting that would leave nothing to check, rather than pass silently.
+    """Languages the production site is built in, from the setting Vite reads.
+
+    Vite accepts several spellings of a setting and lets a later line win. Rather than copy that parser,
+    accept one plain line only, so this check and the build cannot disagree about which languages ship.
+    """
+    text = PRODUCTION_SETTINGS.read_text(encoding="utf-8")
+    match = re.search(r"^VITE_WEBSITE_LOCALES=([a-z]{2}(?:,[a-z]{2})+)$", text, re.M)
+    locales = tuple(match.group(1).split(",")) if match else ()
     if (
-        "en" not in locales
-        or len(locales) < 2
-        or not all(re.fullmatch(r"[a-z]{2}", locale) for locale in locales)
+        text.count("VITE_WEBSITE_LOCALES") != 1
+        or "en" not in locales
+        or len(set(locales)) != len(locales)
     ):
         raise RuntimeError(
-            f"VITE_WEBSITE_LOCALES in {PRODUCTION_SETTINGS} must list en and at least one other language"
+            f"{PRODUCTION_SETTINGS} must set VITE_WEBSITE_LOCALES once, as a plain comma-separated list "
+            "of en and at least one other language, each listed once"
         )
     return locales
 
