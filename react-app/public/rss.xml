@@ -5,13 +5,20 @@
     <link>https://markmhendrickson.com/</link>
     <description>Essays on user-owned agent memory, personal infrastructure, and building systems that restore sovereignty in an age of AI, crypto, and complexity.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 16 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://markmhendrickson.com/rss.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Who said the agent could?</title>
+    <link>https://markmhendrickson.com/posts/who-said-the-agent-could</link>
+    <description>Most agent setups answer that question in a prompt, which the next session may never read. I build Ateles to keep the answer in a record outside the prompt.</description>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+    <guid isPermaLink="true">https://markmhendrickson.com/posts/who-said-the-agent-could</guid>
+  </item>
   <item>
     <title>Grow your business capacity while keeping control with Constara</title>
     <link>https://markmhendrickson.com/posts/launching-constara</link>
     <description>Constara sets up and runs agents that handle the recurring work around your customers and operations. Your team keeps the decisions, at the checkpoints you set.</description>
-    <pubDate>Mon, 16 Nov 2026 00:00:00 GMT</pubDate>
+    <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
     <guid isPermaLink="true">https://markmhendrickson.com/posts/launching-constara</guid>
   </item>
   <item>

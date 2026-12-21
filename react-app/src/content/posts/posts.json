@@ -1,5 +1,31 @@
 [
   {
+    "slug": "who-said-the-agent-could",
+    "published": true,
+    "title": "Who said the agent could?",
+    "excerpt": "Most agent setups answer that question in a prompt, which the next session may never read. I build Ateles to keep the answer in a record outside the prompt.",
+    "category": "Agent Architecture",
+    "readTime": 7,
+    "tags": [
+      "ateles",
+      "agents",
+      "permissions",
+      "neotoma",
+      "constara",
+      "build-in-public"
+    ],
+    "heroImage": "who-said-the-agent-could-hero.webp",
+    "heroImageSquare": "who-said-the-agent-could-hero-square.webp",
+    "heroImageStyle": "paper-scene",
+    "ogImage": "og/who-said-the-agent-could-1200x630.jpg",
+    "createdDate": "2026-12-15",
+    "updatedDate": "2026-12-22",
+    "publishedDate": "2026-12-22",
+    "heroImageAlt": "A card carrying a calendar page with one date marked, a banknote, and two coins is stopped at a closed gate on the rail. Beyond the gate, the rail is empty.",
+    "heroImageLabel": "Due is not permitted",
+    "heroImageCaption": "Knowing when payment is due does not settle who may pay."
+  },
+  {
     "slug": "launching-constara",
     "published": true,
     "title": "Grow your business capacity while keeping control with Constara",

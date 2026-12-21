@@ -1,0 +1,5 @@
+- Knowing when a payment is due does not tell an agent whether it may pay. Someone has to decide that, and the decision should be written down.
+- An agent's limits belong in a record outside its prompt. A prompt describes what should happen, but it does not stop the action.
+- In Ateles, work and permission are kept as records. A permission covers one specific thing, has a date on it, and can be withdrawn.
+- What an agent did, and who allowed it, should go back into the same record, so the next run does not start from what someone remembers.
+- This is only partly in place. Until grants are checked before every action, do not rely on Ateles as a security boundary.
