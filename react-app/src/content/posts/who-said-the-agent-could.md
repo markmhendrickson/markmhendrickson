@@ -88,6 +88,8 @@ I am taking this in stages. The first is what I have described in this essay, fo
 
 I am also building Ateles and Neotoma to serve businesses that would rather not install and run these systems themselves. [Constara](https://constara.ai/en/), which I launched in November, sets up and runs agents on both as a managed service, for clinics, fitness clubs, online retailers, agencies, and other teams with recurring work. I am offering it before the rest of this design is built. A pilot covers one recurring job, and a named person at the business approves every message before it goes out.
 
+For venture-backed companies and larger enterprises, I work with [Bottega8](https://bottega8.com/), which builds AI products and agent systems that run in the client's own environment and that the client owns. It works with companies in healthcare, financial technology, and other regulated fields. Bottega8 already uses Neotoma for its own back-office work.
+
 ## If you set up agents for other people
 
 If you set up agents for clients, they will ask you the question in the title, probably the first time an agent does something they did not expect. It will be easier to answer if you can show them a record of who allowed it.
