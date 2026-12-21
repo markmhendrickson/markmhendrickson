@@ -66,8 +66,9 @@ test('the translation check covers the shipped languages, and only those', (t) =
   // Bringing a language back brings its check back.
   assert.match(check('VITE_WEBSITE_LOCALES=en,es,ca,zh\n').output, /zh: untranslated fallback content/)
 
-  // A missing, unusable or ambiguous setting is an error, never a pass. Vite lets a later line win and
-  // accepts `export` and spaces, so those spellings must not make this check read a different list.
+  // A missing, unusable or ambiguous setting is an error, never a pass. Vite lets a later line win, accepts
+  // `export` and spaces, and lets a quoted value swallow the lines after it, so the file may hold nothing but
+  // the one plain line. Otherwise this check could read a different list from the build.
   const key = 'VITE_WEBSITE_LOCALES'
   const refusedSettings = [
     '', `${key}=\n`, `${key}=en\n`, `${key}=en,en\n`, `${key}=es,ca\n`, `${key}=en,,ca\n`, `${key}=en,es,es\n`,
@@ -77,10 +78,15 @@ test('the translation check covers the shipped languages, and only those', (t) =
     `${key}=en,es\n${key}: en,es,ca\n`,
     `export ${key}=en,es,ca\n`,
     `${key}="en,es,ca"\n`,
+    ...['"', "'", '`'].map((quote) => `OTHER=${quote}\n${key}=en,es,ca\n${quote}\n`),
+    `# a comment\n${key}=en,es,ca\n`,
+    `${key}=en,es,ca\nOTHER=1\n`,
+    `${key}=en,es,ca \n`,
+    `\uFEFF${key}=en,es,ca\n`,
   ]
   for (const setting of refusedSettings) {
     const refused = check(setting)
     assert.equal(refused.status, 1, `refused: ${JSON.stringify(setting)}`)
-    assert.match(refused.output, /must set VITE_WEBSITE_LOCALES once/)
+    assert.match(refused.output, /must contain only VITE_WEBSITE_LOCALES/)
   }
 })

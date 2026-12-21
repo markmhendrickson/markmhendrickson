@@ -18,20 +18,18 @@ PRODUCTION_SETTINGS = ROOT / ".env.production"
 def build_locales() -> tuple[str, ...]:
     """Languages the production site is built in, from the setting Vite reads.
 
-    Vite accepts several spellings of a setting and lets a later line win. Rather than copy that parser,
-    accept one plain line only, so this check and the build cannot disagree about which languages ship.
+    Vite accepts several spellings of a setting, lets a later line win, and lets a quoted value swallow the
+    lines after it. Rather than copy that parser, require the whole file to be one plain line, so this check
+    and the build cannot disagree about which languages ship. If the file ever needs a second setting, have
+    this check ask Vite for the resolved list instead of loosening the pattern.
     """
     text = PRODUCTION_SETTINGS.read_text(encoding="utf-8")
-    match = re.search(r"^VITE_WEBSITE_LOCALES=([a-z]{2}(?:,[a-z]{2})+)$", text, re.M)
+    match = re.fullmatch(r"VITE_WEBSITE_LOCALES=([a-z]{2}(?:,[a-z]{2})+)\n?", text)
     locales = tuple(match.group(1).split(",")) if match else ()
-    if (
-        text.count("VITE_WEBSITE_LOCALES") != 1
-        or "en" not in locales
-        or len(set(locales)) != len(locales)
-    ):
+    if "en" not in locales or len(set(locales)) != len(locales):
         raise RuntimeError(
-            f"{PRODUCTION_SETTINGS} must set VITE_WEBSITE_LOCALES once, as a plain comma-separated list "
-            "of en and at least one other language, each listed once"
+            f"{PRODUCTION_SETTINGS} must contain only VITE_WEBSITE_LOCALES, as one plain comma-separated "
+            "list of en and at least one other language, each listed once"
         )
     return locales
 
