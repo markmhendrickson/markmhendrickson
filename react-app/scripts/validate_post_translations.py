@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Fail deploy if published posts are missing required locale translations."""
+"""Fail deploy if published posts lack a translation in a language the site is built in."""
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -11,24 +12,30 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_POSTS = ROOT / "cache" / "posts.json"
 EN_CACHE_POSTS = ROOT / "cache" / "posts.en.json"
-SUPPORTED_LOCALES = (
-    "en",
-    "es",
-    "ca",
-    "zh",
-    "hi",
-    "ar",
-    "fr",
-    "pt",
-    "ru",
-    "bn",
-    "ur",
-    "id",
-    "de",
-)
+PRODUCTION_SETTINGS = ROOT / ".env.production"
+
+
+def build_locales() -> tuple[str, ...]:
+    """Languages the production site is built in: the setting scripts/build-locales.mjs reads."""
+    match = re.search(
+        r"^VITE_WEBSITE_LOCALES=(.+)$", PRODUCTION_SETTINGS.read_text(encoding="utf-8"), re.M
+    )
+    locales = tuple(part.strip() for part in match.group(1).split(",")) if match else ()
+    # Refuse a setting that would leave nothing to check, rather than pass silently.
+    if (
+        "en" not in locales
+        or len(locales) < 2
+        or not all(re.fullmatch(r"[a-z]{2}", locale) for locale in locales)
+    ):
+        raise RuntimeError(
+            f"VITE_WEBSITE_LOCALES in {PRODUCTION_SETTINGS} must list en and at least one other language"
+        )
+    return locales
+
+
 LOCALE_CACHES = {
     locale: ROOT / "cache" / f"posts.{locale}.json"
-    for locale in SUPPORTED_LOCALES
+    for locale in build_locales()
     if locale != "en"
 }
 # Require full-body localization so non-English locales never fall back to English post content.

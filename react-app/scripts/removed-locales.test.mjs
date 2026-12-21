@@ -52,11 +52,16 @@ test('client and SSR bundles exclude retired locale metadata and translated post
   for (const retiredText of ['Русский', 'Deutsch', 'ar_AR', 'zh-CN']) {
     assert(!js.includes(retiredText), `retired locale UI metadata excluded: ${retiredText}`)
   }
+  const posts = (locale) => JSON.parse(fs.readFileSync(path.join(app, 'cache', `posts.${locale}.json`), 'utf8'))
+  const englishBody = new Map(posts('en').map((post) => [post.canonicalSlug, post.body]))
   for (const locale of removed) {
-    const sample = JSON.parse(fs.readFileSync(path.join(app, 'cache', `posts.${locale}.json`), 'utf8'))
-      .find((post) => typeof post.body === 'string' && post.body.length > 200)
-    const phrase = sample?.body.slice(0, 120)
-    if (phrase) assert(!js.includes(phrase), `${locale}: localized post body excluded from JS`)
+    // Posts published after the language was retired carry the English body there, so sample a translated one.
+    const phrase = posts(locale)
+      .filter((post) => typeof post.body === 'string' && post.body.length > 200)
+      .map((post) => ({ text: post.body.slice(0, 120), english: englishBody.get(post.canonicalSlug) }))
+      .find(({ text, english }) => english && !english.startsWith(text))?.text
+    assert(phrase, `${locale}: a translated post to sample`)
+    assert(!js.includes(phrase), `${locale}: localized post body excluded from JS`)
   }
 })
 
