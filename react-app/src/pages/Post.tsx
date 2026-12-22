@@ -1893,7 +1893,7 @@ export default function Post({ slug: slugProp }: PostProps) {
             </header>
           )}
           {!(editorialLayout && heroMatch && !isTweetPost) && (
-          <header className="mb-8">
+          <header className={cn('mb-8', !isTweetPost && displayExcerpt && 'md:mb-10')}>
             <EssayProductStrip slug={postIdentity} locale={locale} />
             <div className="mb-2 flex flex-col-reverse items-start gap-2 md:flex-row md:flex-wrap md:items-baseline md:justify-between md:gap-x-4 md:gap-y-2">
               <h1 className="m-0 min-w-0 w-full text-[28px] font-medium tracking-tight md:flex-1">
@@ -1905,7 +1905,7 @@ export default function Post({ slug: slugProp }: PostProps) {
               </h1>
             </div>
             {!isTweetPost && displayExcerpt && (
-              <p className="text-[15px] leading-[1.75] text-muted-foreground dark:text-foreground/80 mb-3">
+              <p className="mb-4 mt-4 text-pretty text-[18px] leading-[1.5] text-muted-foreground dark:text-foreground/80 md:mt-5 md:text-[21px]">
                 {stripLinksFromExcerpt(displayExcerpt)}
               </p>
             )}
