@@ -36,3 +36,15 @@ test('both accepted solid N2 logo files match their provenance exactly',()=>{
  assert(provenance.identity.includes('Retained sheets'));assert.equal(provenance.source_commit,'2aed03818f5742e34d4bbc24d7a09662db76dd20')
  for(const[name,spec]of Object.entries(provenance.files)){const bytes=fs.readFileSync(path.join(app,'public/brand/neotoma',name));assert.equal(createHash('sha256').update(bytes).digest('hex'),spec.sha256);assert(!bytes.toString().includes('<text'),'accepted outlined lockup without font/network dependency')}
 })
+test('the Ateles essay links its repository above the title in every shipped language',()=>{
+ const labels={en:'View on GitHub',es:'Ver en GitHub',ca:'Mostra a GitHub'}
+ assert.deepEqual([...locales].sort(),Object.keys(labels).sort(),'every shipped language has a checked label')
+ for(const locale of locales)for(const query of ['', '?design=editorial']){
+  const d=new JSDOM(render(`${locale==='en'?'':'/'+locale}/posts/who-said-the-agent-could/${query}`)).window.document
+  const strip=d.querySelectorAll('article .essay-product-strip');assert.equal(strip.length,1,`${locale}: once in article`)
+  const links=strip[0].querySelectorAll('a');assert.equal(links.length,1);assert.equal(links[0].getAttribute('href'),'https://github.com/markmhendrickson/ateles')
+  assert.equal(links[0].textContent.trim(),labels[locale]);assert.equal(strip[0].querySelector('span').textContent.trim(),'Ateles')
+  assert.equal(strip[0].querySelector('span svg')?.getAttribute('aria-hidden'),'true','decorative GitHub icon')
+  assert(strip[0].compareDocumentPosition(d.querySelector('article h1'))&4,'link precedes title')
+ }
+})
