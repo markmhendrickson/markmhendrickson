@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Fail deploy if published posts are missing required locale translations."""
+"""Fail deploy if published posts lack a translation in a language the site is built in."""
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -11,24 +12,31 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_POSTS = ROOT / "cache" / "posts.json"
 EN_CACHE_POSTS = ROOT / "cache" / "posts.en.json"
-SUPPORTED_LOCALES = (
-    "en",
-    "es",
-    "ca",
-    "zh",
-    "hi",
-    "ar",
-    "fr",
-    "pt",
-    "ru",
-    "bn",
-    "ur",
-    "id",
-    "de",
-)
+PRODUCTION_SETTINGS = ROOT / ".env.production"
+
+
+def build_locales() -> tuple[str, ...]:
+    """Languages the production site is built in, from the setting Vite reads.
+
+    Vite accepts several spellings of a setting, lets a later line win, and lets a quoted value swallow the
+    lines after it. Rather than copy that parser, require the whole file to be one plain line, so this check
+    and the build cannot disagree about which languages ship. If the file ever needs a second setting, have
+    this check ask Vite for the resolved list instead of loosening the pattern.
+    """
+    text = PRODUCTION_SETTINGS.read_text(encoding="utf-8")
+    match = re.fullmatch(r"VITE_WEBSITE_LOCALES=([a-z]{2}(?:,[a-z]{2})+)\n?", text)
+    locales = tuple(match.group(1).split(",")) if match else ()
+    if "en" not in locales or len(set(locales)) != len(locales):
+        raise RuntimeError(
+            f"{PRODUCTION_SETTINGS} must contain only VITE_WEBSITE_LOCALES, as one plain comma-separated "
+            "list of en and at least one other language, each listed once"
+        )
+    return locales
+
+
 LOCALE_CACHES = {
     locale: ROOT / "cache" / f"posts.{locale}.json"
-    for locale in SUPPORTED_LOCALES
+    for locale in build_locales()
     if locale != "en"
 }
 # Require full-body localization so non-English locales never fall back to English post content.
