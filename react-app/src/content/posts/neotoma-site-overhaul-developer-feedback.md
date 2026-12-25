@@ -170,3 +170,5 @@ The developer release is still active. If you try installing Neotoma and working
 - Are the integration guides accurate for your tool?
 
 Visit [neotoma.io](https://neotoma.io), ask your agent to [install](https://neotoma.io/install) with the copy-and-paste instructions, and share your feedback. Open an issue on [GitHub](https://github.com/markmhendrickson/neotoma) or reach out directly.
+
+*Update, December 2026: the site now ships in English, Spanish, and Catalan.*
