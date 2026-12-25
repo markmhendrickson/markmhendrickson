@@ -1,5 +1,5 @@
 import { buttonVariants } from '@/components/ui/button'
-import { ExternalLink, Github } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import type { SupportedLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import constaraWordmark from '@/assets/constara/wordmark.png'
@@ -33,9 +33,9 @@ export function EssayProductStrip({ slug, locale }: { slug: string; locale: Supp
   if (slug === 'who-said-the-agent-could') {
     return (
       <div className="essay-product-strip">
-        <span className="inline-flex h-7 shrink-0 items-center gap-2 text-lg font-medium tracking-tight">
-          <Github className="h-6 w-6 shrink-0" aria-hidden="true" />
-          Ateles
+        <span role="img" aria-label="Ateles" className="shrink-0">
+          <img src="/brand/ateles/a2-nav-light.svg" width={102} height={28} alt="" className="block h-7 w-auto dark:hidden" />
+          <img src="/brand/ateles/a2-nav-dark.svg" width={102} height={28} alt="" className="hidden h-7 w-auto dark:block" />
         </span>
         <a href="https://github.com/markmhendrickson/ateles" className={buttonVariants({ variant: 'outline', size: 'sm', className: 'min-h-11' })}>
           {viewOnGithub[locale] ?? viewOnGithub.en}
