@@ -43,8 +43,35 @@ test('the Ateles essay links its repository above the title in every shipped lan
   const d=new JSDOM(render(`${locale==='en'?'':'/'+locale}/posts/who-said-the-agent-could/${query}`)).window.document
   const strip=d.querySelectorAll('article .essay-product-strip');assert.equal(strip.length,1,`${locale}: once in article`)
   const links=strip[0].querySelectorAll('a');assert.equal(links.length,1);assert.equal(links[0].getAttribute('href'),'https://github.com/markmhendrickson/ateles')
-  assert.equal(links[0].textContent.trim(),labels[locale]);assert.equal(strip[0].querySelector('span').textContent.trim(),'Ateles')
-  assert.equal(strip[0].querySelector('span svg')?.getAttribute('aria-hidden'),'true','decorative GitHub icon')
+  assert.equal(links[0].textContent.trim(),labels[locale]);assert.equal(strip[0].querySelector('[role="img"]').getAttribute('aria-label'),'Ateles')
+  assert.deepEqual([...strip[0].querySelectorAll('img')].map(n=>n.getAttribute('src')),['/brand/ateles/a2-nav-light.svg','/brand/ateles/a2-nav-dark.svg'],'A2 lockup replaces the GitHub icon')
   assert(strip[0].compareDocumentPosition(d.querySelector('article h1'))&4,'link precedes title')
+ }
+})
+test('Ateles essay strip shows the A2 lockup in every locale and keeps its GitHub button',()=>{
+ const labels={en:'View on GitHub',es:'Ver en GitHub',ca:'Mostra a GitHub'}
+ for(const[locale,label]of Object.entries(labels)){
+  const d=new JSDOM(render(`${locale==='en'?'':'/'+locale}/posts/who-said-the-agent-could/`)).window.document,strip=d.querySelectorAll('article .essay-product-strip')
+  assert.equal(strip.length,1,`${locale}: once in article`)
+  assert.equal(strip[0].querySelector('[role="img"]').getAttribute('aria-label'),'Ateles')
+  assert.deepEqual([...strip[0].querySelectorAll('img')].map(n=>[n.getAttribute('src'),n.getAttribute('alt')]),[['/brand/ateles/a2-nav-light.svg',''],['/brand/ateles/a2-nav-dark.svg','']])
+  assert.equal(strip[0].querySelectorAll('svg.lucide-github').length,0,`${locale}: no GitHub icon in the strip`)
+  const link=strip[0].querySelector('a');assert.equal(link.getAttribute('href'),'https://github.com/markmhendrickson/ateles');assert.equal(link.textContent.trim(),label)
+  assert.equal(link.querySelectorAll('svg.lucide-external-link').length,1)
+ }
+})
+test('both accepted solid A2 logo files match their provenance exactly',()=>{
+ const provenance=JSON.parse(fs.readFileSync(path.join(app,'public/brand/ateles/PROVENANCE.json')))
+ assert(provenance.identity.includes('A2'));assert.equal(provenance.source_commit,'a487e735946514faefb7eb27440996ac48c84264')
+ assert.deepEqual(Object.keys(provenance.files).sort(),['a2-nav-dark.svg','a2-nav-light.svg'])
+ for(const[name,spec]of Object.entries(provenance.files)){const bytes=fs.readFileSync(path.join(app,'public/brand/ateles',name));assert.equal(createHash('sha256').update(bytes).digest('hex'),spec.sha256);assert(!bytes.toString().includes('<text'),'accepted outlined lockup without font/network dependency')}
+})
+test('site footer product cards show the dark Neotoma and Ateles lockups',()=>{
+ for(const route of ['/','/posts/who-said-the-agent-could/','/es/posts/three-types-of-design/']){
+  const cards=[...new JSDOM(render(route)).window.document.querySelectorAll('footer.bg-zinc-950 a')]
+  assert.equal(cards.length,2,`${route}: two product cards`)
+  assert.deepEqual(cards.map(c=>[...c.querySelectorAll('img')].map(n=>[n.getAttribute('src'),n.getAttribute('alt')])),[[['/brand/neotoma/n2-nav-dark.svg','']],[['/brand/ateles/a2-nav-dark.svg','']]])
+  assert.deepEqual(cards.map(c=>c.querySelector('.sr-only')?.textContent),['Neotoma','Ateles'],`${route}: card names stay available to screen readers`)
+  for(const c of cards)assert.equal(c.querySelectorAll('svg.lucide-file-check-2, svg.lucide-network, svg.lucide-file-check').length,0)
  }
 })
