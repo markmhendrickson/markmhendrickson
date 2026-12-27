@@ -34,6 +34,7 @@ import { LocaleProvider, useLocale } from './i18n/LocaleContext'
 import { localizePath, resolvePreferredLocale, stripLocaleFromPath } from './i18n/routing'
 import { redirectRemovedLocaleUrl } from './i18n/removed-locale-redirect.mjs'
 import { UmamiRouteTracker } from './lib/analytics'
+import { REDIRECT_ONLY_ROUTES } from './lib/redirect-only-routes.mjs'
 
 const isDev = import.meta.env.DEV || import.meta.env.VITE_SHOW_DRAFTS === 'true'
 
@@ -98,36 +99,19 @@ function LocalizedAppRoutes({ locale }: { locale: SupportedLocale }) {
       <OpenGraphLocale locale={locale} />
       <Routes>
         <Route index element={<Layout><Home /></Layout>} />
-        <Route path="about" element={<Navigate to={localizePath('/', locale)} replace />} />
+        {REDIRECT_ONLY_ROUTES.map(({ path, to }) => (
+          <Route key={path} path={path.slice(1)} element={<Navigate to={localizePath(to, locale)} replace />} />
+        ))}
         <Route path="timeline" element={<Layout><Timeline /></Layout>} />
         <Route path="newsletter" element={<Layout><Newsletter /></Layout>} />
         <Route path="newsletter/confirm" element={<Layout><NewsletterConfirm /></Layout>} />
         <Route path="posts" element={<Layout><Posts /></Layout>} />
         <Route path="posts/draft" element={isDev ? <Layout><Posts draft /></Layout> : <Layout><NotFound /></Layout>} />
-        <Route
-          path="posts/customer-development-with-agents"
-          element={
-            <Navigate
-              to={localizePath('/posts/customer-research-through-agents', locale)}
-              replace
-            />
-          }
-        />
-        <Route
-          path="posts/personalized-customer-research-with-agents"
-          element={
-            <Navigate
-              to={localizePath('/posts/customer-research-through-agents', locale)}
-              replace
-            />
-          }
-        />
         <Route path="posts/series" element={<Layout><SeriesIndex /></Layout>} />
         <Route path="posts/series/:seriesSlug" element={<Layout><SeriesIndex /></Layout>} />
         <Route path="posts/:slug" element={<Layout><Post /></Layout>} />
         <Route path="links" element={<Layout><SocialMedia /></Layout>} />
         <Route path="meet" element={<Layout><Schedule /></Layout>} />
-        <Route path="schedule" element={<Navigate to={localizePath('/meet', locale)} replace />} />
         <Route path="songs" element={<Layout><Songs /></Layout>} />
         <Route path="agent" element={<Layout><Mcp /></Layout>} />
         <Route path="consulting" element={<Layout><Consulting /></Layout>} />
