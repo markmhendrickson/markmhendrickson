@@ -1,4 +1,5 @@
 import { canonicalPostAliasPath } from './src/lib/post-aliases.mjs'
+import { isRedirectOnlyPath } from './src/lib/redirect-only-routes.mjs'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
@@ -592,8 +593,14 @@ async function runPrerender() {
       fs.rmSync(path.join(distPath, 'api', `${stem}.${locale}.json`), { force: true })
     }
   }
-  const sitemapRoutes = [...new Set([...LEGACY_STATIC_ROUTES, ...LOCALIZED_STATIC_ROUTES, '/llms.txt', '/llms-full.txt'])]
-  const sitemapXml = buildSitemapXml(sitemapRoutes, [...getPostEntries(), ...getSeriesSitemapEntries()])
+  // Redirect-only routes are still prerendered (so the client redirect keeps working) but never listed:
+  // their HTML is an empty shell. scripts/verify-sitemap-pages.mjs enforces this after prerender.
+  const isListable = (pathName) => !isRedirectOnlyPath(pathName, PREFIXED_LOCALES)
+  const sitemapRoutes = [...new Set([...LEGACY_STATIC_ROUTES, ...LOCALIZED_STATIC_ROUTES, '/llms.txt', '/llms-full.txt'])].filter(isListable)
+  const sitemapXml = buildSitemapXml(
+    sitemapRoutes,
+    [...getPostEntries(), ...getSeriesSitemapEntries()].filter((entry) => isListable(entry.pathName)),
+  )
   fs.writeFileSync(path.join(distPath, 'sitemap.xml'), sitemapXml, 'utf-8')
   console.log('prerender: sitemap.xml')
   const rssXml = buildRssXml(getPosts(DEFAULT_LOCALE), DEFAULT_LOCALE)
