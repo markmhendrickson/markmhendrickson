@@ -30,11 +30,20 @@ test('homepage displays the same first feed page as the posts index', () => {
   }
 })
 
-test('homepage keeps the reviewed public positioning and excludes draft links', () => {
+test('homepage renders the complete six-stop story and excludes draft links', () => {
   const home = read('index.html')
-  assert(home.includes('The idea is a record, not recall.'))
+  const sections = [...home.matchAll(/<section aria-labelledby="(home-[^"]+)"/g)].map((match) => match[1])
+  assert.deepEqual(sections, ['home-who', 'home-neotoma', 'home-principle', 'home-work', 'home-arc', 'home-latest-posts'])
+  assert.equal((home.match(/<h1\b/g) ?? []).length, 1)
+  assert(home.includes('A record, not recall'))
+  assert(home.includes('People should control their own data, memory, money, and digital infrastructure.'))
   assert(home.includes('an open-source project in development'))
-  assert(home.includes('href="https://github.com/markmhendrickson/ateles"'))
+  assert(home.includes('href="/posts/neotoma-developer-release/"'))
+  assert(home.includes('href="/posts/the-swarm-that-runs-my-work/"'))
+  assert(home.includes('href="/timeline/"'))
+  for (const company of ['TechCrunch', 'Plancast', 'KITE Solutions Inc.', 'Hiro Systems PBC', 'Trust Machines (Leather)']) {
+    assert(home.includes(company), `timeline includes ${company}`)
+  }
   const drafts = JSON.parse(fs.readFileSync(path.join(app, 'cache/posts.private.json'), 'utf8')).filter((post) => post.published === false)
   assert(drafts.length > 0, 'draft exclusion has a positive source case')
   for (const draft of drafts) assert(!home.includes(`href="/posts/${draft.slug}/"`), draft.slug)
