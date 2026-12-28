@@ -1,6 +1,6 @@
 ---
 title: "Your agent fleet can build trustworthy state with their own keys"
-excerpt: "When many agents write to one memory, you need proof on every row: who signed, what they were allowed to do, and no shared bearer secrets. Neotoma integrates AAuth so each agent signs with its own key and writes through grant-scoped admission."
+excerpt: "When many agents write to one record, you need to know which agent wrote a value and what it was allowed to do, without shared bearer secrets. Neotoma integrates AAuth so an agent can sign its requests with its own key and have its signed writes checked against that key's grant, if the key has one."
 published: true
 published_date: "2026-04-28"
 category: "Agent Architecture"
@@ -26,17 +26,18 @@ I run agents across Cursor, Claude Code, Codex, and ChatGPT, all writing to one 
 
 ## Why AAuth
 
-The attribution layer is built on [AAuth](https://www.aauth.dev/), an open protocol that gives every HTTP client its own cryptographic identity. No pre-registration. No shared secrets. No bearer tokens. Every request is signed with [RFC 9421](https://datatracker.ietf.org/doc/html/rfc9421) HTTP Message Signatures, so a stolen token is worthless without the signing key.
+The attribution layer is built on [AAuth](https://www.aauth.dev/), an open protocol that gives an HTTP client its own cryptographic identity, with no pre-registration and no shared secret. A client that signs its requests with [RFC 9421](https://datatracker.ietf.org/doc/html/rfc9421) HTTP Message Signatures is identified by its key, so its token is worthless without that key. Neotoma still accepts unsigned requests and the owner's bearer token alongside signed ones, and those carry no verified agent identity.
 
 I picked AAuth because the person behind it, Dick Hardt, is a friend and one of the deepest identity experts I know. He edited OAuth 2.0 ([RFC 6749](https://www.rfc-editor.org/rfc/rfc6749)), co-authored OpenID Authentication 2.0, and was a founding board member of the [OpenID Foundation](https://openid.net/foundation/members/). That is the same lineage most developers meet through authorization code flows and federated login. When someone with that history starts a new protocol specifically for agents, that is the one worth building against.
 
-## What every write now carries
+## What a signed write now carries
 
-Neotoma now ships per-row agent attribution across every write surface: `/store`, `/observations/create`, `/create_relationship`, `/correct`, `/entities/split`, the MCP store tools, and CLI writes over both MCP and HTTP. Each observation, relationship, source, and interpretation stamps:
+When a request identifies its caller, through a signed request or a client name, Neotoma stamps that identity on the observations, sources, interpretation records, and relationships that the following routes store: `/store`, `/observations/create`, `/create_relationship`, `/correct`, and the MCP store tools. Observations created through interpretation carry no agent identity, and neither do deletes, restores, merges, or schema writes. A request that identifies no one records no writer. Splitting a record moves existing observations and does not stamp an identity. A write from a command-line command records no writer unless it is signed, except through the MCP proxy command, which sends a client name. Most writes do not record which route they came in through. Each stamp of an agent identity holds a trust tier, which classifies how strongly the identity is proven, and one of these:
 
-- A verified agent identifier (public-key thumbprint for signed writers, JWT subject and issuer for agent tokens, clientInfo name and version as a fallback).
-- A trust tier that classifies how strongly the identity is proven.
-- The transport the write arrived on.
+- For a signed request, a verified identity: the key's thumbprint and algorithm for signed writers, or the subject and issuer for agent tokens.
+- For an unsigned request that sends a recognizable client name: that name and version, and the connection id when one is sent. A client name is a label the caller chose, not proof.
+
+A correction made through `/correct` has no source file behind it. It records who made it only as far as the request identified them: verified when the request was signed, otherwise only the name the client reports about itself, or nothing.
 
 Five tiers cover the spectrum:
 
@@ -46,7 +47,7 @@ Five tiers cover the spectrum:
 - `unverified_client`: the agent declared itself with a recognizable clientInfo but did not sign.
 - `anonymous`: no identity at all.
 
-The upshot: you can look at any row in your store and answer "which agent wrote this" as a read against first-class data.
+The upshot: writes through the main store, correct, relationship, and file-upload paths are stored with the identity their request carried, if any, and the trust tier says how strongly that identity is proven. Only signed writes carry a verified identity.
 
 ## Grants instead of config files
 
@@ -56,7 +57,7 @@ Now: each `agent_grant` is a first-class Neotoma entity. It matches an AAuth ide
 
 Grants are managed through the Inspector UI, the REST API (`POST /agents/grants`, `PATCH`, suspend, revoke, restore), or migrated once from the old env-config via `neotoma agents grants import`. The legacy env vars (`NEOTOMA_AGENT_CAPABILITIES_*`) cause a boot-time failure if still set, with a structured error pointing to the migration command.
 
-Suspending a grant is instant. The agent's next request fails admission. Restoring is equally instant. No server restart, no config reload.
+Suspending a grant takes effect within a few seconds. From then on, requests signed with that grant's key are refused. Restoring works the same way, with no restart.
 
 For anyone running a product with customer-facing agents, this means incident response moves from "restart the service with a new config" to "suspend one grant and investigate." The blast radius of a misbehaving agent is bounded to the operations that grant authorized.
 
@@ -98,7 +99,7 @@ When I upgraded my server, my Cursor, Claude Code, Codex, and OpenCode hooks all
 
 For product-builders in regulated markets, the follow-up question from a customer is rarely "did your system remember this." It is "who wrote it, and can you prove they were authorized."
 
-That is now a read against first-class data:
+For signed writes through these paths, who wrote it is now stored with the record. Neotoma checks a signed write against the grant of the key that signed it, where that key has one, and the grants themselves can be read:
 
 - `GET /agents` enumerates every agent identity the server has seen.
 - `GET /agents/{key}` returns the per-agent detail view.
