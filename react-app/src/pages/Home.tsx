@@ -13,11 +13,13 @@ const arc = timelineData.filter((item) => arcCompanies.includes(item.company)).r
 
 export function HomeLatestPosts({ items, totalPages }: { items: FeedItem[]; totalPages: number }) {
   const { locale, t } = useLocale()
+  const text = { ...localizedHomeCopy.en, ...localizedHomeCopy[locale] }
   return (
     <section aria-labelledby="home-latest-posts" className="home-highlight home-highlight--posts">
       <div className="home-highlight__inner"><div className="home-highlight__content">
         <span className="home-highlight__index" aria-hidden="true">06 / 06</span>
-        <h2 id="home-latest-posts" className="home-highlight__heading">{t.homeLatestPosts}</h2>
+        <p className="home-highlight__eyebrow">{text.writingSectionName}</p>
+        <h2 id="home-latest-posts" className="home-highlight__heading">{text.writingHeading}</h2>
         {items.length > 0 ? (<>
           <div className="home-posts-grid"><PostsFeedItems items={items} titleAs="h3" /></div>
           <p className="mt-10"><Link
@@ -41,10 +43,11 @@ export default function Home() {
         <div className="home-highlight__inner home-highlight__inner--split">
           <div className="home-highlight__content">
             <span className="home-highlight__index" aria-hidden="true">01 / 06</span>
-            <h1 id="home-who" className="home-highlight__title">{text.name}</h1>
-            <p className="home-highlight__lead">{text.whoRole}</p>
+            <p className="home-highlight__eyebrow">{text.introSectionName}</p>
+            <h1 id="home-who" className="home-highlight__title">{text.introHeading}</h1>
+            <p className="home-highlight__lead">{text.introBody}</p>
           </div>
-          <div className="home-portrait-frame"><img src="/profile.jpg" alt={text.name} className="home-portrait" /></div>
+          <div className="home-portrait-frame"><img src="/profile.jpg" alt={text.introHeading} className="home-portrait" /></div>
         </div>
       </section>
 
@@ -52,15 +55,15 @@ export default function Home() {
         <div className="home-highlight__inner home-highlight__inner--split">
           <div className="home-highlight__content">
             <span className="home-highlight__index" aria-hidden="true">02 / 06</span>
-            <p className="home-highlight__eyebrow">{text.p1Link}</p>
+            <p className="home-highlight__eyebrow">{text.neotomaSectionName}</p>
             <h2 id="home-neotoma" className="home-highlight__heading">{text.neotomaHeading}</h2>
-            <p className="home-highlight__lead">{text.neotomaDescription}</p>
-            <Link to={localizePath('/posts/neotoma-developer-release', locale)} className={LINK_CLASS}>{text.p1Link} ↗</Link>
+            <p className="home-highlight__lead">{text.neotomaBody}</p>
+            <a href="https://neotoma.io/" className={LINK_CLASS}>{text.neotomaLink}</a>
           </div>
           <div className="home-record" aria-hidden="true">
             <div className="home-record__source">MCP <span>REST API</span> CLI</div>
             <div className="home-record__line" />
-            <div className="home-record__core">{text.p1Link}</div>
+            <div className="home-record__core">Neotoma</div>
           </div>
         </div>
       </section>
@@ -69,8 +72,9 @@ export default function Home() {
         <div className="home-highlight__inner home-highlight__inner--split">
           <div className="home-highlight__content">
             <span className="home-highlight__index" aria-hidden="true">03 / 06</span>
-            <h2 id="home-principle" className="home-highlight__heading">{text.principleHeading}</h2>
-            <p className="home-highlight__lead">{text.principleDescription}</p>
+            <p className="home-highlight__eyebrow">{text.missionSectionName}</p>
+            <h2 id="home-principle" className="home-highlight__heading">{text.missionHeading}</h2>
+            <p className="home-highlight__lead">{text.missionBody}</p>
           </div>
           <div className="home-orbit" aria-hidden="true"><span /><span /><span /><span /></div>
         </div>
@@ -80,11 +84,33 @@ export default function Home() {
         <div className="home-highlight__inner home-highlight__inner--split">
           <div className="home-highlight__content">
             <span className="home-highlight__index" aria-hidden="true">04 / 06</span>
-            <h2 id="home-work" className="home-highlight__heading">{text.workHeading}</h2>
-            <p className="home-highlight__lead">{text.workDescription} {text.p3Link}{text.p3After}</p>
-            <Link to={localizePath('/posts/the-swarm-that-runs-my-work', locale)} className={LINK_CLASS}>{text.p3Link} ↗</Link>
+            <p className="home-highlight__eyebrow">{text.atelesSectionName}</p>
+            <h2 id="home-work" className="home-highlight__heading">{text.atelesHeading}</h2>
+            <p className="home-highlight__lead">{text.atelesBody}</p>
+            <a href="https://github.com/markmhendrickson/ateles" className={LINK_CLASS}>{text.atelesLink}</a>
+
+            <div className="mt-10">
+              <p className="home-highlight__eyebrow">{text.authoritySectionName}</p>
+              <h3 className="text-2xl font-medium tracking-tight">{text.authorityHeading}</h3>
+              <p className="home-highlight__lead">{text.authorityBody}</p>
+              <a href="https://markmhendrickson.com/posts/who-said-the-agent-could" className={LINK_CLASS}>{text.authorityLink}</a>
+            </div>
+
+            <div className="mt-10">
+              <p className="home-highlight__eyebrow">{text.constaraSectionName}</p>
+              <h3 className="text-2xl font-medium tracking-tight">{text.constaraHeading}</h3>
+              <p className="home-highlight__lead">{text.constaraBody}</p>
+              <a href="https://constara.ai/en/" className={LINK_CLASS}>{text.constaraLink}</a>
+            </div>
+
+            <div className="mt-10">
+              <p className="home-highlight__eyebrow">{text.bottegaSectionName}</p>
+              <h3 className="text-2xl font-medium tracking-tight">{text.bottegaHeading}</h3>
+              <p className="home-highlight__lead">{text.bottegaBody}</p>
+              <a href="https://bottega8.com/" className={LINK_CLASS}>{text.bottegaLink}</a>
+            </div>
           </div>
-          <div className="home-work-diagram" aria-hidden="true"><span>{text.diagramMark}</span><span>{text.p1Link}</span><span>{text.p3Link}</span></div>
+          <div className="home-work-diagram" aria-hidden="true"><span>Mark</span><span>Neotoma</span><span>Ateles</span></div>
         </div>
       </section>
 
@@ -92,9 +118,10 @@ export default function Home() {
         <div className="home-highlight__inner home-highlight__inner--split">
           <div className="home-highlight__content">
             <span className="home-highlight__index" aria-hidden="true">05 / 06</span>
-            <h2 id="home-arc" className="home-highlight__heading">{text.arcHeading}</h2>
-            <p className="home-highlight__lead">{text.arcDescription}</p>
-            <Link to={localizePath('/timeline', locale)} className={LINK_CLASS}>{text.p4Link} ↗</Link>
+            <p className="home-highlight__eyebrow">{text.careerSectionName}</p>
+            <h2 id="home-arc" className="home-highlight__heading">{text.careerHeading}</h2>
+            <p className="home-highlight__lead">{text.careerBody}</p>
+            <Link to={localizePath('/timeline', locale)} className={LINK_CLASS}>{text.careerLink}</Link>
           </div>
           <ol className="home-arc-list">{arc.map((item) => (
             <li key={item.company}><span>{item.date.split(' · ')[0]}</span><strong>{item.company}</strong></li>
