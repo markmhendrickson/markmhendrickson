@@ -108,6 +108,7 @@ export default function Home() {
             <p className="home-highlight__eyebrow">{text.missionSectionName}</p>
             <h2 id="home-principle" className="home-highlight__heading">{text.missionHeading}</h2>
             <p className="home-highlight__lead">{text.missionBody}</p>
+            <p className="home-highlight__lead">{text.missionPrinciple}</p>
           </div>
           <div className="home-orbit" aria-hidden="true"><span /><span /><span /><span /></div>
         </div>
