@@ -3,7 +3,8 @@
 @tailwind utilities;
 
 /* Homepage: each panel is a complete, readable stop in the scroll story. */
-.home-story { width: 100%; }
+.home-story { width: auto; margin: -1rem -1rem 0; }
+@media (min-width: 768px) { .home-story { margin: calc(-1 * var(--header-height, 4rem)) -1.5rem 0; } }
 .home-highlight {
   position: relative;
   width: 100%;
