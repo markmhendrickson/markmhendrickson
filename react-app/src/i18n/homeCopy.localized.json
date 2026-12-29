@@ -8,8 +8,8 @@
     "neotomaBody": "I build Neotoma, the system of record for AI agents, so connected agents can read current values and inspect their sources. When several agents write, the question is not only whether a fact can be found, but who asserted it and whether it was corrected. It is open source and runs locally.",
     "neotomaLink": "Explore Neotoma",
     "missionSectionName": "What guides my work",
-    "missionHeading": "A staff you can trust to delegate to",
-    "missionBody": "My work serves one mission: to help people reclaim time, energy, and focus for higher pursuits while getting more done, through a digital operational staff they can trust enough to genuinely delegate to.",
+    "missionHeading": "A team you can trust to delegate to",
+    "missionBody": "My work serves one mission: to help people reclaim time, energy, and focus for higher pursuits while getting more done, through a digital operational team they can trust enough to genuinely delegate to.",
     "atelesSectionName": "How I work",
     "atelesHeading": "A solo founder, working with agents",
     "atelesBody": "I build Ateles, the operating system for agentic organizations, informed by my work with agents as a team. It is open source, I am its only operator, and it is not a package you install.",
@@ -33,10 +33,9 @@
     "writingSectionName": "Latest posts",
     "writingHeading": "What I am building and why",
     "atelesOwnSectionName": "Ateles",
-    "atelesOwnHeading": "Who may act",
-    "atelesOwnLead": "Neotoma settles which record governs. Ateles is being built to settle who may act.",
-    "atelesOwnBody": "I build Ateles, the operating system for agentic organizations, for delegating work to agents under authority that is explicit, scoped, and revocable. It is open source, I am its only operator, and it is not a package you install.",
-    "workBody": "I work alone, with agents as my team, running my own work on Neotoma and Ateles every day."
+    "atelesOwnHeading": "Delegating work to agents",
+    "atelesOwnBody": "Neotoma settles which record governs. Ateles is being built to settle who may act. It is the operating system for agentic organizations, designed for delegating work to agents under authority that is explicit, scoped, and revocable. It is open source, I am its only operator, and it is not a package you install.",
+    "workBody": "I work with AI agents as a team rather than as tools, and my own work runs on Neotoma and Ateles."
   },
   "es": {
     "introSectionName": "Who I am",

@@ -74,7 +74,6 @@ export default function Home() {
             <span className="home-highlight__index" aria-hidden="true">03 / 08</span>
             <p className="home-highlight__eyebrow">{text.atelesOwnSectionName}</p>
             <h2 id="home-ateles" className="home-highlight__heading">{text.atelesOwnHeading}</h2>
-            <p className="home-highlight__lead">{text.atelesOwnLead}</p>
             <p className="home-highlight__lead">{text.atelesOwnBody}</p>
             <a href="https://github.com/markmhendrickson/ateles" className={LINK_CLASS}>{text.atelesLink}</a>
 
