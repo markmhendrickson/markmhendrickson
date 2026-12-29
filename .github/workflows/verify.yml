@@ -104,3 +104,12 @@ jobs:
       - name: Verify the essay converter for Substack and Medium
         working-directory: react-app
         run: node --test scripts/essay-to-platforms/essay_to_platforms.test.mjs
+
+      - name: Verify the Pages artifact keeps /.well-known/
+        working-directory: react-app/dist
+        run: |
+          # Same tar flags upload-pages-artifact v5 uses with include-hidden-files: true (only .git and .github excluded).
+          tar --dereference --hard-dereference --directory . -cf "$RUNNER_TEMP/pages-check.tar" --exclude=.git --exclude=.github .
+          for f in aauth-agent.json jwks.json mcp.json; do
+            tar -tf "$RUNNER_TEMP/pages-check.tar" | grep -qx "./.well-known/$f" || { echo "missing .well-known/$f in the Pages artifact"; exit 1; }
+          done
