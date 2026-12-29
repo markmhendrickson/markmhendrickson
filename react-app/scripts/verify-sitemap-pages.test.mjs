@@ -15,6 +15,19 @@ const realPage = page('<main><h1>Meet</h1><p>Book a call.</p></main>')
 const shell = page('', '/timeline/')
 const sitemap = (...paths) =>
   `<urlset>${paths.map((p) => `<url><loc>https://markmhendrickson.com${p}</loc></url>`).join('')}</urlset>`
+const hasAlternateLink = (html, tag, href) =>
+  (html.match(/<link\b[^>]*>/gi) ?? []).some((link) =>
+    /\srel="alternate"/i.test(link) &&
+    /\shreflang="([^"]*)"/i.exec(link)?.[1] === tag &&
+    /\shref="([^"]*)"/i.exec(link)?.[1] === href)
+
+test('alternate links accept hrefLang attribute casing but require the exact tag and URL', () => {
+  const href = 'https://markmhendrickson.com/newsletter/'
+  const html = `<link data-rh="true" rel="alternate" hrefLang="en-US" href="${href}"/>`
+  assert.equal(hasAlternateLink(html, 'en-US', href), true)
+  assert.equal(hasAlternateLink(html, 'en-us', href), false)
+  assert.equal(hasAlternateLink(html, 'en-US', `${href}other/`), false)
+})
 
 test('redirect-only paths match in every locale, with or without the trailing slash', () => {
   for (const p of ['/about', '/about/', '/es/about/', '/ca/schedule', '/posts/customer-development-with-agents/',
@@ -121,7 +134,7 @@ test('built newsletter and songs pages use locale-specific canonical and alterna
       assert.equal(canonicalProblem(html, url), null, url)
       for (const [altLocale, tag] of [['en', 'en-US'], ['es', 'es-ES'], ['ca', 'ca-ES']]) {
         const altPrefix = altLocale === 'en' ? '' : `/${altLocale}`
-        assert.ok(html.includes(`hreflang="${tag}" href="https://markmhendrickson.com${altPrefix}${route}"`), `${url} -> ${tag}`)
+        assert.ok(hasAlternateLink(html, tag, `https://markmhendrickson.com${altPrefix}${route}`), `${url} -> ${tag}`)
       }
     }
   }
