@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useSongsSSR } from '@/contexts/SongsSSRContext'
+import { useLocale } from '@/i18n/LocaleContext'
+import { localizePath } from '@/i18n/routing'
+import { supportedLocales, localeToLanguageTag } from '@/i18n/config'
 
 interface Song {
   song_id?: string
@@ -18,9 +21,10 @@ function getSpotifyTrackId(url: string | undefined): string | null {
 }
 
 export default function Songs() {
+  const { locale } = useLocale()
   const pageTitle = 'Songs — Mark Hendrickson'
   const pageDesc = 'A curated list of favorite songs on Spotify.'
-  const canonicalUrl = 'https://markmhendrickson.com/songs'
+  const canonicalUrl = `https://markmhendrickson.com${localizePath('/songs', locale)}`
   const defaultOgImage = 'https://markmhendrickson.com/images/og-default-1200x630.jpg'
   const ogImageWidth = 1200
   const ogImageHeight = 630
@@ -74,6 +78,10 @@ export default function Songs() {
         <meta name="description" content={pageDesc} />
         <meta name="author" content="Mark Hendrickson" />
         <link rel="canonical" href={canonicalUrl} />
+        {supportedLocales.map((altLocale) => (
+          <link key={altLocale} rel="alternate" hrefLang={localeToLanguageTag[altLocale]} href={`https://markmhendrickson.com${localizePath('/songs', altLocale)}`} />
+        ))}
+        <link rel="alternate" hrefLang="x-default" href="https://markmhendrickson.com/songs/" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDesc} />

@@ -7,11 +7,15 @@ import { Input } from '@/components/ui/input'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
 import { trackUmamiEvent } from '@/lib/analytics'
+import { useLocale } from '@/i18n/LocaleContext'
+import { localizePath } from '@/i18n/routing'
+import { supportedLocales, localeToLanguageTag } from '@/i18n/config'
 
 export default function Newsletter() {
+  const { locale } = useLocale()
   const pageTitle = 'Newsletter — Mark Hendrickson'
   const pageDesc = 'Subscribe for technical deep-dives, Neotoma updates, and workflow templates.'
-  const canonicalUrl = 'https://markmhendrickson.com/newsletter'
+  const canonicalUrl = `https://markmhendrickson.com${localizePath('/newsletter', locale)}`
   const defaultOgImage = 'https://markmhendrickson.com/images/og-default-1200x630.jpg'
   const ogImageWidth = 1200
   const ogImageHeight = 630
@@ -63,6 +67,10 @@ export default function Newsletter() {
         <meta name="description" content={pageDesc} />
         <meta name="author" content="Mark Hendrickson" />
         <link rel="canonical" href={canonicalUrl} />
+        {supportedLocales.map((altLocale) => (
+          <link key={altLocale} rel="alternate" hrefLang={localeToLanguageTag[altLocale]} href={`https://markmhendrickson.com${localizePath('/newsletter', altLocale)}`} />
+        ))}
+        <link rel="alternate" hrefLang="x-default" href="https://markmhendrickson.com/newsletter/" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDesc} />

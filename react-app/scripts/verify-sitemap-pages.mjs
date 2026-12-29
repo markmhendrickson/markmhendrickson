@@ -3,8 +3,8 @@
  * Verify that every URL in dist/sitemap.xml is a page worth indexing. Run after prerender in build:ci.
  *
  * Each HTML URL must have a prerendered dist/<path>/index.html whose #root holds an <h1> or real body text,
- * and must not be a redirect-only route (src/lib/redirect-only-routes.mjs), whose prerendered HTML is an
- * empty shell. File URLs (llms.txt, llms-full.txt) only need to exist. Anything unreadable fails the build.
+ * and must have a self-referencing canonical. Redirect-only routes (src/lib/redirect-only-routes.mjs)
+ * have an empty shell. File URLs (llms.txt, llms-full.txt) only need to exist. Anything unreadable fails the build.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -41,6 +41,17 @@ export function distRelForPath(pathname) {
   return { rel: segs.length ? `${segs.join('/')}/index.html` : 'index.html', isFile: false }
 }
 
+/** Require exactly one canonical for every indexed HTML page. */
+export function canonicalProblem(html, url) {
+  const links = [...html.matchAll(/<link\b[^>]*>/gi)]
+    .map((match) => match[0])
+    .filter((tag) => /\brel=["']canonical["']/i.test(tag))
+  if (links.length !== 1) return `expected one canonical link, found ${links.length}`
+  const href = links[0].match(/\bhref=["']([^"']+)["']/i)?.[1]
+  if (href !== url) return `canonical ${href ?? '(missing href)'} differs from sitemap URL`
+  return null
+}
+
 /**
  * Problems with a sitemap, as `{ url, reason }`. `readDistFile(rel)` returns the file text, or null when it is missing.
  * An empty or unparseable sitemap is itself a problem, so a broken input can never pass silently.
@@ -66,6 +77,8 @@ export function sitemapProblems(sitemapXml, readDistFile, localePrefixes) {
       continue
     }
     if (isFile) continue
+    const canonicalReason = canonicalProblem(text, url)
+    if (canonicalReason) problems.push({ url, reason: `${canonicalReason} in dist/${rel}` })
     const reason = renderedContentProblem(text)
     if (reason) problems.push({ url, reason: `${reason} in dist/${rel}` })
   }
