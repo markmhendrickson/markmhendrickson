@@ -31,7 +31,12 @@
     "careerBody": "I wrote and shipped at TechCrunch, co-founded Plancast and KITE Solutions, led user experience at Hiro, and ran Leather at Trust Machines. My timeline follows that work across consumer web, crypto, and startups.",
     "careerLink": "Explore my timeline",
     "writingSectionName": "Latest posts",
-    "writingHeading": "What I am building and why"
+    "writingHeading": "What I am building and why",
+    "atelesOwnSectionName": "Ateles",
+    "atelesOwnHeading": "Who may act",
+    "atelesOwnLead": "Neotoma settles which record governs. Ateles is being built to settle who may act.",
+    "atelesOwnBody": "I build Ateles, the operating system for agentic organizations, for delegating work to agents under authority that is explicit, scoped, and revocable. It is open source, I am its only operator, and it is not a package you install.",
+    "workBody": "I work alone, with agents as my team, running my own work on Neotoma and Ateles every day."
   },
   "es": {
     "introSectionName": "Who I am",

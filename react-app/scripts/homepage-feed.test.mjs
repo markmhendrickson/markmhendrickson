@@ -33,7 +33,7 @@ test('homepage displays the same first feed page as the posts index', () => {
 test('homepage renders the complete six-stop story and excludes draft links', () => {
   const home = read('index.html')
   const sections = [...home.matchAll(/<section aria-labelledby="(home-[^"]+)"/g)].map((match) => match[1])
-  assert.deepEqual(sections, ['home-who', 'home-neotoma', 'home-principle', 'home-work', 'home-arc', 'home-latest-posts'])
+  assert.deepEqual(sections, ['home-who', 'home-neotoma', 'home-ateles', 'home-constara', 'home-principle', 'home-work', 'home-arc', 'home-latest-posts'])
   assert.equal((home.match(/<h1\b/g) ?? []).length, 1)
   assert(home.includes('A record, not recall'))
   assert(home.includes('People should control their own data, memory, money, and digital infrastructure.'))

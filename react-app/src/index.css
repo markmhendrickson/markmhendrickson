@@ -13,6 +13,8 @@
 .home-highlight--who { background: hsl(var(--background)); }
 .home-highlight--neotoma { background: hsl(var(--secondary)); }
 .home-highlight--principle { background: hsl(var(--background)); }
+.home-highlight--ateles { background: hsl(var(--background)); }
+.home-highlight--constara { background: hsl(var(--secondary)); }
 .home-highlight--work { background: hsl(var(--secondary)); }
 .home-highlight--arc { background: hsl(var(--background)); }
 .home-highlight--posts { background: hsl(var(--secondary)); }

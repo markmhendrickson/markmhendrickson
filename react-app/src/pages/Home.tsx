@@ -17,7 +17,7 @@ export function HomeLatestPosts({ items, totalPages }: { items: FeedItem[]; tota
   return (
     <section aria-labelledby="home-latest-posts" className="home-highlight home-highlight--posts">
       <div className="home-highlight__inner"><div className="home-highlight__content">
-        <span className="home-highlight__index" aria-hidden="true">06 / 06</span>
+        <span className="home-highlight__index" aria-hidden="true">08 / 08</span>
         <p className="home-highlight__eyebrow">{text.writingSectionName}</p>
         <h2 id="home-latest-posts" className="home-highlight__heading">{text.writingHeading}</h2>
         {items.length > 0 ? (<>
@@ -42,7 +42,7 @@ export default function Home() {
       <section aria-labelledby="home-who" className="home-highlight home-highlight--who">
         <div className="home-highlight__inner home-highlight__inner--split">
           <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">01 / 06</span>
+            <span className="home-highlight__index" aria-hidden="true">01 / 08</span>
             <p className="home-highlight__eyebrow">{text.introSectionName}</p>
             <h1 id="home-who" className="home-highlight__title">{text.introHeading}</h1>
             <p className="home-highlight__lead">{text.introBody}</p>
@@ -54,7 +54,7 @@ export default function Home() {
       <section aria-labelledby="home-neotoma" className="home-highlight home-highlight--neotoma">
         <div className="home-highlight__inner home-highlight__inner--split">
           <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">02 / 06</span>
+            <span className="home-highlight__index" aria-hidden="true">02 / 08</span>
             <p className="home-highlight__eyebrow">{text.neotomaSectionName}</p>
             <h2 id="home-neotoma" className="home-highlight__heading">{text.neotomaHeading}</h2>
             <p className="home-highlight__lead">{text.neotomaBody}</p>
@@ -68,10 +68,44 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="home-ateles" className="home-highlight home-highlight--ateles">
+        <div className="home-highlight__inner home-highlight__inner--split">
+          <div className="home-highlight__content">
+            <span className="home-highlight__index" aria-hidden="true">03 / 08</span>
+            <p className="home-highlight__eyebrow">{text.atelesOwnSectionName}</p>
+            <h2 id="home-ateles" className="home-highlight__heading">{text.atelesOwnHeading}</h2>
+            <p className="home-highlight__lead">{text.atelesOwnLead}</p>
+            <p className="home-highlight__lead">{text.atelesOwnBody}</p>
+            <a href="https://github.com/markmhendrickson/ateles" className={LINK_CLASS}>{text.atelesLink}</a>
+
+
+            <div className="mt-10">
+              <p className="home-highlight__eyebrow">{text.authoritySectionName}</p>
+              <h3 className="text-2xl font-medium tracking-tight">{text.authorityHeading}</h3>
+              <p className="home-highlight__lead">{text.authorityBody}</p>
+              <a href="https://markmhendrickson.com/posts/who-said-the-agent-could" className={LINK_CLASS}>{text.authorityLink}</a>
+            </div>
+          </div>
+          <div className="home-work-diagram" aria-hidden="true"><span>Mark</span><span>Neotoma</span><span>Ateles</span></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="home-constara" className="home-highlight home-highlight--constara">
+        <div className="home-highlight__inner">
+          <div className="home-highlight__content">
+            <span className="home-highlight__index" aria-hidden="true">04 / 08</span>
+            <p className="home-highlight__eyebrow">{text.constaraSectionName}</p>
+              <h2 id="home-constara" className="home-highlight__heading">{text.constaraHeading}</h2>
+              <p className="home-highlight__lead">{text.constaraBody}</p>
+              <a href="https://constara.ai/en/" className={LINK_CLASS}>{text.constaraLink}</a>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="home-principle" className="home-highlight home-highlight--principle">
         <div className="home-highlight__inner home-highlight__inner--split">
           <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">03 / 06</span>
+            <span className="home-highlight__index" aria-hidden="true">05 / 08</span>
             <p className="home-highlight__eyebrow">{text.missionSectionName}</p>
             <h2 id="home-principle" className="home-highlight__heading">{text.missionHeading}</h2>
             <p className="home-highlight__lead">{text.missionBody}</p>
@@ -81,27 +115,13 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="home-work" className="home-highlight home-highlight--work">
-        <div className="home-highlight__inner home-highlight__inner--split">
+        <div className="home-highlight__inner">
           <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">04 / 06</span>
+            <span className="home-highlight__index" aria-hidden="true">06 / 08</span>
             <p className="home-highlight__eyebrow">{text.atelesSectionName}</p>
             <h2 id="home-work" className="home-highlight__heading">{text.atelesHeading}</h2>
-            <p className="home-highlight__lead">{text.atelesBody}</p>
-            <a href="https://github.com/markmhendrickson/ateles" className={LINK_CLASS}>{text.atelesLink}</a>
+            <p className="home-highlight__lead">{text.workBody}</p>
 
-            <div className="mt-10">
-              <p className="home-highlight__eyebrow">{text.authoritySectionName}</p>
-              <h3 className="text-2xl font-medium tracking-tight">{text.authorityHeading}</h3>
-              <p className="home-highlight__lead">{text.authorityBody}</p>
-              <a href="https://markmhendrickson.com/posts/who-said-the-agent-could" className={LINK_CLASS}>{text.authorityLink}</a>
-            </div>
-
-            <div className="mt-10">
-              <p className="home-highlight__eyebrow">{text.constaraSectionName}</p>
-              <h3 className="text-2xl font-medium tracking-tight">{text.constaraHeading}</h3>
-              <p className="home-highlight__lead">{text.constaraBody}</p>
-              <a href="https://constara.ai/en/" className={LINK_CLASS}>{text.constaraLink}</a>
-            </div>
 
             <div className="mt-10">
               <p className="home-highlight__eyebrow">{text.bottegaSectionName}</p>
@@ -110,14 +130,13 @@ export default function Home() {
               <a href="https://bottega8.com/" className={LINK_CLASS}>{text.bottegaLink}</a>
             </div>
           </div>
-          <div className="home-work-diagram" aria-hidden="true"><span>Mark</span><span>Neotoma</span><span>Ateles</span></div>
         </div>
       </section>
 
       <section aria-labelledby="home-arc" className="home-highlight home-highlight--arc">
         <div className="home-highlight__inner home-highlight__inner--split">
           <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">05 / 06</span>
+            <span className="home-highlight__index" aria-hidden="true">07 / 08</span>
             <p className="home-highlight__eyebrow">{text.careerSectionName}</p>
             <h2 id="home-arc" className="home-highlight__heading">{text.careerHeading}</h2>
             <p className="home-highlight__lead">{text.careerBody}</p>
