@@ -37,54 +37,54 @@
     "atelesOwnBody": "Neotoma settles which recorded value governs. Ateles is being built to settle who may act, and on whose authority. It is the operating system for agentic organizations, designed for delegating work to agents under authority that is explicit, scoped, and revocable. It is open source, I am its only operator, and it is not a package you install.",
     "workBody": "I work with AI agents as a team rather than as tools, and my own work runs on Neotoma and Ateles.",
     "missionPrinciple": "People should control their own data, memory, money, and digital infrastructure. With AI agents, that extends to the record they work from and the authority they act under.",
-    "neotomaImage": "",
-    "neotomaImageAlt": "",
-    "atelesImage": "",
-    "atelesImageAlt": "",
-    "constaraImage": "",
-    "constaraImageAlt": "",
-    "missionImage": "",
-    "missionImageAlt": "",
-    "workImage": "",
-    "workImageAlt": "",
+    "neotomaImage": "/home/section-neotoma",
+    "neotomaImageAlt": "Three agents read the same open ledger, with threads tracing each entry back to its source on a board behind them.",
+    "atelesImage": "/home/section-ateles",
+    "atelesImageAlt": "A person hands an agent one key for one door.",
+    "constaraImage": "/home/section-constara",
+    "constaraImageAlt": "An agent prepares a recurring mailing, and a person stamps it before it goes out.",
+    "missionImage": "/home/section-mission",
+    "missionImageAlt": "A person draws in quiet while a team of agents handles the work in the next room.",
+    "workImage": "/home/section-how-i-work",
+    "workImageAlt": "One person and four agents build the same model house together.",
     "neotomaPrinciples": [
       {
-        "title": "Principle 1",
-        "body": "Placeholder text.",
-        "image": "",
-        "imageAlt": ""
+        "title": "One record governs",
+        "body": "Neotoma is designed so that when copies disagree, the value recorded in Neotoma governs and the other copy is out of date.",
+        "image": "/home/principle-neotoma-1",
+        "imageAlt": "An agent discards a stray copy beside the ledger that governs."
       },
       {
-        "title": "Principle 2",
-        "body": "Placeholder text.",
-        "image": "",
-        "imageAlt": ""
+        "title": "Corrections add to the record",
+        "body": "Neotoma stores a correction as a new observation, which leaves the earlier value visible and the change traceable.",
+        "image": "/home/principle-neotoma-2",
+        "imageAlt": "An agent adds a new sheet on top of the record, leaving the earlier sheets in place."
       },
       {
-        "title": "Principle 3",
-        "body": "Placeholder text.",
-        "image": "",
-        "imageAlt": ""
+        "title": "It records, and does not decide",
+        "body": "Neotoma is designed to store and signal what agents observe, and to leave what a change means, and what to do about it, to the agents that read it.",
+        "image": "/home/principle-neotoma-3",
+        "imageAlt": "The ledger rings a bell, and the agents decide what to do."
       }
     ],
     "atelesPrinciples": [
       {
-        "title": "Principle 1",
-        "body": "Placeholder text.",
-        "image": "",
-        "imageAlt": ""
+        "title": "Authority outside the prompt",
+        "body": "Ateles is being built so that an agent acts only under a grant recorded outside the prompt, scoped to its work, and revocable.",
+        "image": "/home/principle-ateles-1",
+        "imageAlt": "An agent opens one door with a key still tied to its hook. The other doors stay locked."
       },
       {
-        "title": "Principle 2",
-        "body": "Placeholder text.",
-        "image": "",
-        "imageAlt": ""
+        "title": "A rule counts only if it binds",
+        "body": "Ateles is designed so that a rule is treated as a control only when something fails when the rule is broken.",
+        "image": "/home/principle-ateles-2",
+        "imageAlt": "A painted line does not stop the agent's cart. A latched gate does."
       },
       {
-        "title": "Principle 3",
-        "body": "Placeholder text.",
-        "image": "",
-        "imageAlt": ""
+        "title": "A person where one is needed, and nowhere else",
+        "body": "Ateles is being built to bring a person in wherever one is needed, and not otherwise.",
+        "image": "/home/principle-ateles-3",
+        "imageAlt": "The agents handle the parcels on the belt, and one parcel goes to the person who must decide on it."
       }
     ]
   },

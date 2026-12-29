@@ -23,12 +23,29 @@ function useHomeText() {
   return { ...en, ...local } as HomeText
 }
 
+/**
+ * Line art comes as a light and a dark file (`<base>-light.webp`, `<base>-dark.webp`).
+ * The site's theme is a class on the root, so CSS shows one. The hidden one is out of the
+ * accessibility tree (display: none) and, being lazy, is not fetched.
+ * A base that already ends in an image extension is used as is.
+ */
+function ThemedImage({ base, alt, width, height, className }: { base: string; alt: string; width: number; height: number; className?: string }) {
+  const common = { alt, width, height, loading: 'lazy' as const, decoding: 'async' as const }
+  if (/\.(webp|png|jpe?g|avif|svg)$/i.test(base)) return <img src={base} className={className} {...common} />
+  return (
+    <>
+      <img src={`${base}-light.webp`} className={`home-themed--light ${className ?? ''}`} {...common} />
+      <img src={`${base}-dark.webp`} className={`home-themed--dark ${className ?? ''}`} {...common} />
+    </>
+  )
+}
+
 /** Section art from the copy file. Renders nothing when the image key is empty. */
 function HomeImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
   if (!src) return null
   return (
     <figure className={`home-art ${className ?? ''}`} data-reveal>
-      <img src={src} alt={alt} width={1600} height={1200} loading="lazy" decoding="async" />
+      <ThemedImage base={src} alt={alt} width={1600} height={1200} />
     </figure>
   )
 }
@@ -40,7 +57,7 @@ function HomePrinciples({ items }: { items: Principle[] }) {
       {items.map((item) => (
         <li key={item.title} className="home-principle">
           {item.image ? (
-            <img src={item.image} alt={item.imageAlt ?? ''} width={800} height={600} loading="lazy" decoding="async" className="home-principle__image" />
+            <ThemedImage base={item.image} alt={item.imageAlt ?? ''} width={800} height={600} className="home-principle__image" />
           ) : null}
           <h3 className="home-principle__title">{item.title}</h3>
           <p className="home-principle__body">{item.body}</p>

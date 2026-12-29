@@ -72,12 +72,17 @@
 
 /* Section art and principles */
 .home-art { margin: 0; }
-.home-art img { display: block; width: 100%; height: auto; border-radius: 1rem; }
+.home-story .home-themed--light { display: block; }
+.home-story .home-themed--dark { display: none; }
+.dark .home-story .home-themed--light { display: none; }
+.dark .home-story .home-themed--dark { display: block; }
+
+.home-art img { width: 100%; height: auto; border-radius: 1rem; }
 .home-highlight__inner--follow { min-height: 0; padding-top: 0; }
 .home-highlight__inner--follow:empty { display: none; }
 .home-principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); margin: 0; padding: 0; list-style: none; }
 .home-principle { min-width: 0; padding-top: 1.25rem; border-top: 1px solid hsl(var(--border)); }
-.home-principle__image { display: block; width: 100%; height: auto; margin-bottom: 1.25rem; border-radius: .75rem; }
+.home-principle__image { width: 100%; height: auto; margin-bottom: 1.25rem; border-radius: .75rem; }
 .home-principle__title { font-size: 1.25rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.3; }
 .home-principle__body { margin-top: .6rem; color: hsl(var(--muted-foreground)); font-size: 1rem; line-height: 1.55; }
 .home-caveat { margin-top: clamp(3rem, 6vw, 5rem); }
