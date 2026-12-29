@@ -30,15 +30,21 @@ test('homepage displays the same first feed page as the posts index', () => {
   }
 })
 
-test('homepage renders the complete six-stop story and excludes draft links', () => {
+test('homepage renders the complete eight-section story and excludes draft links', () => {
   const home = read('index.html')
   const sections = [...home.matchAll(/<section aria-labelledby="(home-[^"]+)"/g)].map((match) => match[1])
   assert.deepEqual(sections, ['home-who', 'home-neotoma', 'home-ateles', 'home-constara', 'home-principle', 'home-work', 'home-arc', 'home-latest-posts'])
   assert.equal((home.match(/<h1\b/g) ?? []).length, 1)
   assert(home.includes('A record, not recall'))
-  assert(home.includes('People should control their own data, memory, money, and digital infrastructure.'))
-  assert(home.includes('an open-source project in development'))
-  assert(home.includes('href="/posts/neotoma-developer-release/"'))
+  assert(home.includes('People should control their own data, memory, money, and digital infrastructure.'), 'mission principle sentence')
+  assert(!/\d\d \/ 08/.test(home), 'no per-section index numbers')
+  const nav = home.match(/<nav aria-label="Page sections"[\s\S]*?<\/nav>/)
+  assert(nav, 'one fixed page-sections indicator')
+  assert.deepEqual([...nav[0].matchAll(/href="#(home-[^"]+)"/g)].map((match) => match[1]), sections, 'indicator links each section in order')
+  for (const id of sections) assert(new RegExp(`<h[12][^>]*id="${id}"`).test(home), `${id}: heading is server-rendered`)
+  assert(home.includes('fetchpriority="high"'), 'portrait loads first')
+  assert(home.includes('It is open source, I am its only operator'), 'Ateles development status')
+  assert(home.includes('href="https://neotoma.io/"'), 'Neotoma link')
   assert(home.includes('href="/posts/the-swarm-that-runs-my-work/"'))
   assert(home.includes('href="/timeline/"'))
   for (const company of ['TechCrunch', 'Plancast', 'KITE Solutions Inc.', 'Hiro Systems PBC', 'Trust Machines (Leather)']) {
@@ -51,7 +57,7 @@ test('homepage renders the complete six-stop story and excludes draft links', ()
 
 test('all locale homepages name the feed and its page-two continuation in the selected language', () => {
   const labels = {
-    en: ['Latest posts', 'More posts', 'an open-source project in development'],
+    en: ['Latest posts', 'More posts', 'It is open source, I am its only operator'],
     es: ['Últimas publicaciones', 'Más publicaciones', 'un proyecto de código abierto en desarrollo'],
     ca: ['Últimes publicacions', 'Més publicacions', 'un projecte de codi obert en desenvolupament'],
     zh: ['最新文章', '更多文章', '开发中的开源项目'],
@@ -68,7 +74,7 @@ test('all locale homepages name the feed and its page-two continuation in the se
   for (const [locale, [heading, more, qualifier]] of Object.entries(labels).filter(([code]) => buildLocales.includes(code))) {
     const prefix = locale === 'en' ? '' : `${locale}/`
     const home = read(`${prefix}index.html`)
-    assert(home.includes(`>${heading}</h2>`), `${locale}: latest feed heading`)
+    assert(home.includes(`>${heading}</p>`), `${locale}: latest feed section name`)
     assert(home.includes(`href="/${prefix}posts/?page=2">${more}`), `${locale}: continuation names page two`)
     assert(home.includes(qualifier), `${locale}: Ateles development status`)
     if (locale !== 'en') assert(!home.includes('That experience informs'), `${locale}: no English home narrative fallback`)

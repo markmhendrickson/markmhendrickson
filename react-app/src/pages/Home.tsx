@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocale } from '@/i18n/LocaleContext'
 import { localizePath } from '@/i18n/routing'
@@ -11,15 +12,150 @@ const LINK_CLASS = 'inline-flex items-center gap-2 border-b border-current pb-1 
 const arcCompanies = ['TechCrunch', 'Plancast', 'KITE Solutions Inc.', 'Hiro Systems PBC (originally Blockstack)', 'Trust Machines (Leather)']
 const arc = timelineData.filter((item) => arcCompanies.includes(item.company)).reverse()
 
+type Principle = { title: string; body: string; image?: string; imageAlt?: string }
+type HomeText = Record<string, unknown>
+const str = (text: HomeText, key: string) => (typeof text[key] === 'string' ? (text[key] as string) : '')
+
+function useHomeText() {
+  const { locale } = useLocale()
+  const en = localizedHomeCopy.en as HomeText
+  const local = ((localizedHomeCopy as Record<string, HomeText>)[locale] ?? {}) as HomeText
+  return { ...en, ...local } as HomeText
+}
+
+/** Section art from the copy file. Renders nothing when the image key is empty. */
+function HomeImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  if (!src) return null
+  return (
+    <figure className={`home-art ${className ?? ''}`} data-reveal>
+      <img src={src} alt={alt} width={1600} height={1200} loading="lazy" decoding="async" />
+    </figure>
+  )
+}
+
+function HomePrinciples({ items }: { items: Principle[] }) {
+  if (!items.length) return null
+  return (
+    <ul className="home-principles" data-reveal>
+      {items.map((item) => (
+        <li key={item.title} className="home-principle">
+          {item.image ? (
+            <img src={item.image} alt={item.imageAlt ?? ''} width={800} height={600} loading="lazy" decoding="async" className="home-principle__image" />
+          ) : null}
+          <h3 className="home-principle__title">{item.title}</h3>
+          <p className="home-principle__body">{item.body}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const RAIL = [
+  ['home-who', 'introSectionName'],
+  ['home-neotoma', 'neotomaSectionName'],
+  ['home-ateles', 'atelesOwnSectionName'],
+  ['home-constara', 'constaraSectionName'],
+  ['home-principle', 'missionSectionName'],
+  ['home-work', 'atelesSectionName'],
+  ['home-arc', 'careerSectionName'],
+  ['home-latest-posts', 'writingSectionName'],
+] as const
+
+/** One fixed position indicator: a dot rail on wide screens, a thin progress bar on narrow ones. */
+function HomeRail({ text }: { text: HomeText }) {
+  const [current, setCurrent] = useState<string>(RAIL[0][0])
+  const bar = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const sections = RAIL.map(([id]) => document.querySelector<HTMLElement>(`section[aria-labelledby="${id}"]`)).filter(Boolean) as HTMLElement[]
+    if (!sections.length || typeof IntersectionObserver === 'undefined') return
+    const visible = new Map<string, number>()
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) visible.set(entry.target.getAttribute('aria-labelledby') ?? '', entry.intersectionRatio)
+      let best: string | null = null
+      let bestRatio = 0
+      for (const [id] of RAIL) {
+        const ratio = visible.get(id) ?? 0
+        if (ratio > bestRatio) { best = id; bestRatio = ratio }
+      }
+      if (best) setCurrent(best)
+    }, { threshold: [0, 0.15, 0.3, 0.5, 0.7, 1], rootMargin: '-20% 0px -30% 0px' })
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      if (bar.current) bar.current.style.transform = `scaleX(${progress})`
+    }
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return (
+    <>
+      <div className="home-progress" aria-hidden="true"><div ref={bar} className="home-progress__bar" /></div>
+      <nav aria-label="Page sections" className="home-rail">
+        <ol>
+          {RAIL.map(([id, key]) => (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                className="home-rail__dot"
+                aria-current={current === id ? 'true' : undefined}
+              ><span className="home-rail__label">{str(text, key)}</span></a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </>
+  )
+}
+
+/** Fade-and-rise once per element. Content stays visible without JavaScript or with reduced motion. */
+function useReveal(root: React.RefObject<HTMLElement>) {
+  useEffect(() => {
+    const el = root.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const targets = [...el.querySelectorAll<HTMLElement>('[data-reveal]')]
+    const viewport = window.innerHeight
+    for (const target of targets) {
+      if (target.getBoundingClientRect().top < viewport * 0.9) target.classList.add('is-visible')
+    }
+    el.classList.add('home-animate')
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      }
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 })
+    targets.filter((target) => !target.classList.contains('is-visible')).forEach((target) => observer.observe(target))
+    return () => observer.disconnect()
+  }, [root])
+}
+
 export function HomeLatestPosts({ items, totalPages }: { items: FeedItem[]; totalPages: number }) {
   const { locale, t } = useLocale()
-  const text = { ...localizedHomeCopy.en, ...localizedHomeCopy[locale] }
+  const text = useHomeText()
   return (
     <section aria-labelledby="home-latest-posts" className="home-highlight home-highlight--posts">
-      <div className="home-highlight__inner"><div className="home-highlight__content">
-        <span className="home-highlight__index" aria-hidden="true">08 / 08</span>
-        <p className="home-highlight__eyebrow">{text.writingSectionName}</p>
-        <h2 id="home-latest-posts" className="home-highlight__heading">{text.writingHeading}</h2>
+      <div className="home-highlight__inner"><div className="home-highlight__content" data-reveal>
+        <p className="home-highlight__eyebrow">{str(text, 'writingSectionName')}</p>
+        <h2 id="home-latest-posts" className="home-highlight__heading">{str(text, 'writingHeading')}</h2>
         {items.length > 0 ? (<>
           <div className="home-posts-grid"><PostsFeedItems items={items} titleAs="h3" /></div>
           <p className="mt-10"><Link
@@ -32,117 +168,112 @@ export function HomeLatestPosts({ items, totalPages }: { items: FeedItem[]; tota
   )
 }
 
+/** A text column, with the section's art beside it only when the art exists. */
+function Split({ image, alt, children }: { image: string; alt: string; children: React.ReactNode }) {
+  return (
+    <div className={`home-highlight__inner${image ? ' home-highlight__inner--split' : ''}`}>
+      <div className="home-highlight__content" data-reveal>{children}</div>
+      <HomeImage src={image} alt={alt} />
+    </div>
+  )
+}
+
 export default function Home() {
   const { locale } = useLocale()
   const { items: latestItems, totalPages } = usePostsFeedPage(1)
-  const text = { ...localizedHomeCopy.en, ...localizedHomeCopy[locale] }
+  const text = useHomeText()
+  const root = useRef<HTMLDivElement>(null)
+  useReveal(root)
+  const principles = (key: string) => (Array.isArray(text[key]) ? (text[key] as Principle[]) : [])
 
   return (
-    <div className="home-story">
+    <div className="home-story" ref={root}>
+      <HomeRail text={text} />
+
       <section aria-labelledby="home-who" className="home-highlight home-highlight--who">
-        <div className="home-highlight__inner home-highlight__inner--split">
-          <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">01 / 08</span>
-            <p className="home-highlight__eyebrow">{text.introSectionName}</p>
-            <h1 id="home-who" className="home-highlight__title">{text.introHeading}</h1>
-            <p className="home-highlight__lead">{text.introBody}</p>
+        <div className="home-who">
+          <div className="home-who__content" data-reveal>
+            <p className="home-highlight__eyebrow">{str(text, 'introSectionName')}</p>
+            <h1 id="home-who" className="home-highlight__title">{str(text, 'introHeading')}</h1>
+            <p className="home-highlight__lead">{str(text, 'introBody')}</p>
           </div>
-          <div className="home-portrait-frame"><img src="/profile.jpg" alt={text.introHeading} className="home-portrait" /></div>
+          <div className="home-who__portrait">
+            <img src="/profile.jpg" alt={str(text, 'introHeading')} width={1448} height={2172} {...{ fetchpriority: "high" }} className="home-portrait" />
+          </div>
         </div>
       </section>
 
       <section aria-labelledby="home-neotoma" className="home-highlight home-highlight--neotoma">
-        <div className="home-highlight__inner home-highlight__inner--split">
-          <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">02 / 08</span>
-            <p className="home-highlight__eyebrow">{text.neotomaSectionName}</p>
-            <h2 id="home-neotoma" className="home-highlight__heading">{text.neotomaHeading}</h2>
-            <p className="home-highlight__lead">{text.neotomaBody}</p>
-            <a href="https://neotoma.io/" className={LINK_CLASS}>{text.neotomaLink}</a>
-          </div>
-          <div className="home-record" aria-hidden="true">
-            <div className="home-record__source">MCP <span>REST API</span> CLI</div>
-            <div className="home-record__line" />
-            <div className="home-record__core">Neotoma</div>
-          </div>
+        <Split image={str(text, 'neotomaImage')} alt={str(text, 'neotomaImageAlt')}>
+          <p className="home-highlight__eyebrow">{str(text, 'neotomaSectionName')}</p>
+          <h2 id="home-neotoma" className="home-highlight__heading">{str(text, 'neotomaHeading')}</h2>
+          <p className="home-highlight__lead">{str(text, 'neotomaBody')}</p>
+          <a href="https://neotoma.io/" className={LINK_CLASS}>{str(text, 'neotomaLink')}</a>
+        </Split>
+        <div className="home-highlight__inner home-highlight__inner--follow">
+          <HomePrinciples items={principles('neotomaPrinciples')} />
         </div>
       </section>
 
       <section aria-labelledby="home-ateles" className="home-highlight home-highlight--ateles">
-        <div className="home-highlight__inner home-highlight__inner--split">
-          <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">03 / 08</span>
-            <p className="home-highlight__eyebrow">{text.atelesOwnSectionName}</p>
-            <h2 id="home-ateles" className="home-highlight__heading">{text.atelesOwnHeading}</h2>
-            <p className="home-highlight__lead">{text.atelesOwnBody}</p>
-            <a href="https://github.com/markmhendrickson/ateles" className={LINK_CLASS}>{text.atelesLink}</a>
-
-
-            <div className="mt-10">
-              <p className="home-highlight__eyebrow">{text.authoritySectionName}</p>
-              <h3 className="text-2xl font-medium tracking-tight">{text.authorityHeading}</h3>
-              <p className="home-highlight__lead">{text.authorityBody}</p>
-              <a href="https://markmhendrickson.com/posts/who-said-the-agent-could" className={LINK_CLASS}>{text.authorityLink}</a>
-            </div>
+        <Split image={str(text, 'atelesImage')} alt={str(text, 'atelesImageAlt')}>
+          <p className="home-highlight__eyebrow">{str(text, 'atelesOwnSectionName')}</p>
+          <h2 id="home-ateles" className="home-highlight__heading">{str(text, 'atelesOwnHeading')}</h2>
+          <p className="home-highlight__lead">{str(text, 'atelesOwnBody')}</p>
+          <a href="https://github.com/markmhendrickson/ateles" className={LINK_CLASS}>{str(text, 'atelesLink')}</a>
+        </Split>
+        <div className="home-highlight__inner home-highlight__inner--follow">
+          <HomePrinciples items={principles('atelesPrinciples')} />
+          <div className="home-caveat" data-reveal>
+            <p className="home-highlight__eyebrow">{str(text, 'authoritySectionName')}</p>
+            <h3 className="text-2xl font-medium tracking-tight">{str(text, 'authorityHeading')}</h3>
+            <p className="home-highlight__lead">{str(text, 'authorityBody')}</p>
+            <a href="https://markmhendrickson.com/posts/who-said-the-agent-could" className={LINK_CLASS}>{str(text, 'authorityLink')}</a>
           </div>
-          <div className="home-work-diagram" aria-hidden="true"><span>Mark</span><span>Neotoma</span><span>Ateles</span></div>
         </div>
       </section>
 
       <section aria-labelledby="home-constara" className="home-highlight home-highlight--constara">
-        <div className="home-highlight__inner">
-          <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">04 / 08</span>
-            <p className="home-highlight__eyebrow">{text.constaraSectionName}</p>
-              <h2 id="home-constara" className="home-highlight__heading">{text.constaraHeading}</h2>
-              <p className="home-highlight__lead">{text.constaraBody}</p>
-              <a href="https://constara.ai/en/" className={LINK_CLASS}>{text.constaraLink}</a>
-          </div>
-        </div>
+        <Split image={str(text, 'constaraImage')} alt={str(text, 'constaraImageAlt')}>
+          <p className="home-highlight__eyebrow">{str(text, 'constaraSectionName')}</p>
+          <h2 id="home-constara" className="home-highlight__heading">{str(text, 'constaraHeading')}</h2>
+          <p className="home-highlight__lead">{str(text, 'constaraBody')}</p>
+          <a href="https://constara.ai/en/" className={LINK_CLASS}>{str(text, 'constaraLink')}</a>
+        </Split>
       </section>
 
       <section aria-labelledby="home-principle" className="home-highlight home-highlight--principle">
-        <div className="home-highlight__inner home-highlight__inner--split">
-          <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">05 / 08</span>
-            <p className="home-highlight__eyebrow">{text.missionSectionName}</p>
-            <h2 id="home-principle" className="home-highlight__heading">{text.missionHeading}</h2>
-            <p className="home-highlight__lead">{text.missionBody}</p>
-            <p className="home-highlight__lead">{text.missionPrinciple}</p>
-          </div>
-          <div className="home-orbit" aria-hidden="true"><span /><span /><span /><span /></div>
-        </div>
+        <Split image={str(text, 'missionImage')} alt={str(text, 'missionImageAlt')}>
+          <p className="home-highlight__eyebrow">{str(text, 'missionSectionName')}</p>
+          <h2 id="home-principle" className="home-highlight__heading">{str(text, 'missionHeading')}</h2>
+          <p className="home-highlight__lead">{str(text, 'missionBody')}</p>
+          <p className="home-highlight__lead">{str(text, 'missionPrinciple')}</p>
+        </Split>
       </section>
 
       <section aria-labelledby="home-work" className="home-highlight home-highlight--work">
-        <div className="home-highlight__inner">
-          <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">06 / 08</span>
-            <p className="home-highlight__eyebrow">{text.atelesSectionName}</p>
-            <h2 id="home-work" className="home-highlight__heading">{text.atelesHeading}</h2>
-            <p className="home-highlight__lead">{text.workBody}</p>
-
-
-            <div className="mt-10">
-              <p className="home-highlight__eyebrow">{text.bottegaSectionName}</p>
-              <h3 className="text-2xl font-medium tracking-tight">{text.bottegaHeading}</h3>
-              <p className="home-highlight__lead">{text.bottegaBody}</p>
-              <a href="https://bottega8.com/" className={LINK_CLASS}>{text.bottegaLink}</a>
-            </div>
+        <Split image={str(text, 'workImage')} alt={str(text, 'workImageAlt')}>
+          <p className="home-highlight__eyebrow">{str(text, 'atelesSectionName')}</p>
+          <h2 id="home-work" className="home-highlight__heading">{str(text, 'atelesHeading')}</h2>
+          <p className="home-highlight__lead">{str(text, 'workBody')}</p>
+          <div className="mt-10">
+            <p className="home-highlight__eyebrow">{str(text, 'bottegaSectionName')}</p>
+            <h3 className="text-2xl font-medium tracking-tight">{str(text, 'bottegaHeading')}</h3>
+            <p className="home-highlight__lead">{str(text, 'bottegaBody')}</p>
+            <a href="https://bottega8.com/" className={LINK_CLASS}>{str(text, 'bottegaLink')}</a>
           </div>
-        </div>
+        </Split>
       </section>
 
       <section aria-labelledby="home-arc" className="home-highlight home-highlight--arc">
         <div className="home-highlight__inner home-highlight__inner--split">
-          <div className="home-highlight__content">
-            <span className="home-highlight__index" aria-hidden="true">07 / 08</span>
-            <p className="home-highlight__eyebrow">{text.careerSectionName}</p>
-            <h2 id="home-arc" className="home-highlight__heading">{text.careerHeading}</h2>
-            <p className="home-highlight__lead">{text.careerBody}</p>
-            <Link to={localizePath('/timeline', locale)} className={LINK_CLASS}>{text.careerLink}</Link>
+          <div className="home-highlight__content" data-reveal>
+            <p className="home-highlight__eyebrow">{str(text, 'careerSectionName')}</p>
+            <h2 id="home-arc" className="home-highlight__heading">{str(text, 'careerHeading')}</h2>
+            <p className="home-highlight__lead">{str(text, 'careerBody')}</p>
+            <Link to={localizePath('/timeline', locale)} className={LINK_CLASS}>{str(text, 'careerLink')}</Link>
           </div>
-          <ol className="home-arc-list">{arc.map((item) => (
+          <ol className="home-arc-list" data-reveal>{arc.map((item) => (
             <li key={item.company}><span>{item.date.split(' · ')[0]}</span><strong>{item.company}</strong></li>
           ))}</ol>
         </div>

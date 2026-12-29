@@ -36,7 +36,57 @@
     "atelesOwnHeading": "Delegating work to agents",
     "atelesOwnBody": "Neotoma settles which recorded value governs. Ateles is being built to settle who may act, and on whose authority. It is the operating system for agentic organizations, designed for delegating work to agents under authority that is explicit, scoped, and revocable. It is open source, I am its only operator, and it is not a package you install.",
     "workBody": "I work with AI agents as a team rather than as tools, and my own work runs on Neotoma and Ateles.",
-    "missionPrinciple": "People should control their own data, memory, money, and digital infrastructure. With AI agents, that extends to the record they work from and the authority they act under."
+    "missionPrinciple": "People should control their own data, memory, money, and digital infrastructure. With AI agents, that extends to the record they work from and the authority they act under.",
+    "neotomaImage": "",
+    "neotomaImageAlt": "",
+    "atelesImage": "",
+    "atelesImageAlt": "",
+    "constaraImage": "",
+    "constaraImageAlt": "",
+    "missionImage": "",
+    "missionImageAlt": "",
+    "workImage": "",
+    "workImageAlt": "",
+    "neotomaPrinciples": [
+      {
+        "title": "Principle 1",
+        "body": "Placeholder text.",
+        "image": "",
+        "imageAlt": ""
+      },
+      {
+        "title": "Principle 2",
+        "body": "Placeholder text.",
+        "image": "",
+        "imageAlt": ""
+      },
+      {
+        "title": "Principle 3",
+        "body": "Placeholder text.",
+        "image": "",
+        "imageAlt": ""
+      }
+    ],
+    "atelesPrinciples": [
+      {
+        "title": "Principle 1",
+        "body": "Placeholder text.",
+        "image": "",
+        "imageAlt": ""
+      },
+      {
+        "title": "Principle 2",
+        "body": "Placeholder text.",
+        "image": "",
+        "imageAlt": ""
+      },
+      {
+        "title": "Principle 3",
+        "body": "Placeholder text.",
+        "image": "",
+        "imageAlt": ""
+      }
+    ]
   },
   "es": {
     "introSectionName": "Who I am",
