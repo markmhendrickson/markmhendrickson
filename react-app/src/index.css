@@ -99,6 +99,14 @@
   .home-who__portrait { order: 0; height: auto; min-height: 100%; position: relative; }
   .home-who__portrait .home-portrait { position: absolute; inset: 0; }
 }
+/* Who I am: the name and bio fill their column (the site-wide main h1 size capped the name at 2.75rem) */
+:root main .home-who .home-highlight__title { font-size: clamp(2.75rem, 4.2vw, 4.25rem); line-height: 1.04; font-weight: 500; letter-spacing: -.05em; }
+.home-who .home-highlight__lead { max-width: 34ch; font-size: clamp(1.2rem, 2.1vw, 1.5rem); line-height: 1.45; }
+@media (min-width: 1024px) {
+  /* About 40/60: the text column fits the copy and the portrait carries more of the screen */
+  .home-who { grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr); }
+  .home-who__content { padding-inline: clamp(2rem, 5vw, 6rem) clamp(1.5rem, 3.5vw, 4rem); }
+}
 
 /* Fixed position indicator: dot rail (wide) or progress bar (narrow) */
 .home-rail { display: none; }
