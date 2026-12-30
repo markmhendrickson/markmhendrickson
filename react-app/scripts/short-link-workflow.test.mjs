@@ -16,6 +16,13 @@ function command(name) {
   return run.split('\n').filter(line => line.startsWith('          ')).map(line => line.slice(10)).join('\n')
 }
 
+test('Pages upload keeps hidden files so /.well-known/ is published', () => {
+  const step = workflow.split('      - name: Upload artifact\n')[1]?.split('\n      - name:')[0]
+  assert.ok(step, 'missing Upload artifact step')
+  assert.match(step, /^ {8}uses: actions\/upload-pages-artifact@v\d+$/m)
+  assert.match(step, /^ {10}include-hidden-files: true$/m)
+})
+
 test('manual alias rebuild is default-branch confined and serialized with ordinary Pages deploys', () => {
   assert.match(workflow, /workflow_dispatch:\n    inputs:\n      alias_request_id:/)
   assert.match(workflow, /expected_source_sha:\n[\s\S]*?required: true/)
