@@ -274,21 +274,15 @@ function getPostSlugs() {
 function getPostEntries() {
   const seen = new Set()
   const entries = []
-  const overrides = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/content/posts/canonical_slug_overrides.json'), 'utf8'))
   for (const locale of SUPPORTED_LOCALES) {
     const localePrefix = locale === DEFAULT_LOCALE ? '' : `/${locale}`
     for (const p of getPosts(locale)) {
       if (p.published === false || !p.slug) continue
       const lastmod = p.publishedDate ? (p.updatedDate || p.publishedDate) : null
-      // This essay migration retires only its former URL from discovery.
-      // Every unrelated alternative-slug listing convention stays unchanged.
-      for (const variant of [p.slug, ...(p.alternativeSlugs ?? [])].filter((value) => value !== 'one-place-where-a-fact-is-settled' || overrides[value] !== p.slug)) {
-        if (!variant) continue
-        const pathName = `${localePrefix}/posts/${variant}`
-        if (seen.has(pathName)) continue
-        seen.add(pathName)
-        entries.push({ pathName, lastmod })
-      }
+      const pathName = `${localePrefix}/posts/${p.slug}`
+      if (seen.has(pathName)) continue
+      seen.add(pathName)
+      entries.push({ pathName, lastmod })
     }
   }
   return entries
@@ -596,7 +590,8 @@ async function runPrerender() {
   // Redirect-only routes are still prerendered (so the client redirect keeps working) but never listed:
   // their HTML is an empty shell. scripts/verify-sitemap-pages.mjs enforces this after prerender.
   const isListable = (pathName) => !isRedirectOnlyPath(pathName, PREFIXED_LOCALES)
-  const sitemapRoutes = [...new Set([...LEGACY_STATIC_ROUTES, ...LOCALIZED_STATIC_ROUTES, '/llms.txt', '/llms-full.txt'])].filter(isListable)
+  const sitemapRoutes = [...new Set([...LEGACY_STATIC_ROUTES, ...LOCALIZED_STATIC_ROUTES, '/llms.txt', '/llms-full.txt'])]
+    .filter((route) => isListable(route) && !/^\/(?:[a-z]{2}\/)?honors-thesis\/chapter\/[^/]+\/?$/.test(route))
   const sitemapXml = buildSitemapXml(
     sitemapRoutes,
     [...getPostEntries(), ...getSeriesSitemapEntries()].filter((entry) => isListable(entry.pathName)),

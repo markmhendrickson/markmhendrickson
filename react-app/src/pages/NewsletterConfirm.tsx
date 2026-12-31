@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { CheckCircle2, AlertCircle } from 'lucide-react'
 import { useLocale } from '@/i18n/LocaleContext'
 import { localizePath } from '@/i18n/routing'
+import { supportedLocales, localeToLanguageTag } from '@/i18n/config'
 import { trackUmamiEvent } from '@/lib/analytics'
 
 interface SurveyData {
@@ -22,7 +23,7 @@ export default function NewsletterConfirm() {
   const { locale } = useLocale()
   const pageTitle = 'Newsletter confirmed — Mark Hendrickson'
   const pageDesc = 'Newsletter subscription confirmation and optional interest survey.'
-  const canonicalUrl = 'https://markmhendrickson.com/newsletter/confirm'
+  const canonicalUrl = `https://markmhendrickson.com${localizePath('/newsletter/confirm', locale)}`
   const defaultOgImage = 'https://markmhendrickson.com/images/og-default-1200x630.jpg'
   const ogImageWidth = 1200
   const ogImageHeight = 630
@@ -106,6 +107,10 @@ export default function NewsletterConfirm() {
           <meta name="description" content={pageDesc} />
           <meta name="author" content="Mark Hendrickson" />
           <link rel="canonical" href={canonicalUrl} />
+          {supportedLocales.map((altLocale) => (
+            <link key={altLocale} rel="alternate" hrefLang={localeToLanguageTag[altLocale]} href={`https://markmhendrickson.com${localizePath('/newsletter/confirm', altLocale)}`} />
+          ))}
+          <link rel="alternate" hrefLang="x-default" href="https://markmhendrickson.com/newsletter/confirm/" />
           <meta property="og:type" content="website" />
           <meta property="og:title" content={pageTitle} />
           <meta property="og:description" content={pageDesc} />
@@ -142,6 +147,10 @@ export default function NewsletterConfirm() {
         <meta name="description" content={pageDesc} />
         <meta name="author" content="Mark Hendrickson" />
         <link rel="canonical" href={canonicalUrl} />
+        {supportedLocales.map((altLocale) => (
+          <link key={altLocale} rel="alternate" hrefLang={localeToLanguageTag[altLocale]} href={`https://markmhendrickson.com${localizePath('/newsletter/confirm', altLocale)}`} />
+        ))}
+        <link rel="alternate" hrefLang="x-default" href="https://markmhendrickson.com/newsletter/confirm/" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDesc} />

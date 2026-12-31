@@ -84,6 +84,6 @@ test('rendered canonical/alias routes, feeds, sitemap and full Markdown agree ac
  const feed=read(`dist/${prefix}rss.xml`);assert(feed.includes(`${canonical}/</link>`));assert(!feed.includes(`${legacy}/</link>`));const sitemap=read('dist/sitemap.xml');assert(sitemap.includes(`<loc>${canonical}/</loc>`));assert(!sitemap.includes(`<loc>${legacy}/</loc>`))
  }
  const redirects=read('dist/_redirects');assert(redirects.includes(`/posts/${old}  /posts/${slug}  301`));assert(redirects.includes(`/es/posts/${old}  /es/posts/${slug}  301`))
- assert(read('dist/sitemap.xml').includes('/posts/the-human-inversion-part-1/'),'unrelated alias discovery convention is unchanged')
- assert(read('dist/sitemap.xml').includes('/posts/the-oldest-argument-about-technology/'),'unrelated explicit canonical override does not change alias discovery')
+ assert(!read('dist/sitemap.xml').includes('/posts/the-human-inversion-part-1/'),'alternative post slugs are not listed')
+ assert(!read('dist/sitemap.xml').includes('/posts/the-oldest-argument-about-technology/'),'canonical slug overrides are not listed')
 })

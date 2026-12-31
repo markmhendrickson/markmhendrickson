@@ -5,16 +5,29 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { REDIRECT_ONLY_ROUTES, isRedirectOnlyPath } from '../src/lib/redirect-only-routes.mjs'
-import { renderedContentProblem, sitemapLocs, sitemapProblems } from './verify-sitemap-pages.mjs'
+import { canonicalProblem, renderedContentProblem, sitemapLocs, sitemapProblems } from './verify-sitemap-pages.mjs'
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = path.join(appRoot, 'dist')
 const locales = ['es', 'ca']
-const page = (root) => `<html><body><div id="root">${root}</div><script type="module" src="/a.js"></script></body></html>`
+const page = (root, canonical = '/meet/') => `<html><head><link rel="canonical" href="https://markmhendrickson.com${canonical}"></head><body><div id="root">${root}</div><script type="module" src="/a.js"></script></body></html>`
 const realPage = page('<main><h1>Meet</h1><p>Book a call.</p></main>')
-const shell = page('')
+const shell = page('', '/timeline/')
 const sitemap = (...paths) =>
   `<urlset>${paths.map((p) => `<url><loc>https://markmhendrickson.com${p}</loc></url>`).join('')}</urlset>`
+const hasAlternateLink = (html, tag, href) =>
+  (html.match(/<link\b[^>]*>/gi) ?? []).some((link) =>
+    /\srel="alternate"/i.test(link) &&
+    /\shreflang="([^"]*)"/i.exec(link)?.[1] === tag &&
+    /\shref="([^"]*)"/i.exec(link)?.[1] === href)
+
+test('alternate links accept hrefLang attribute casing but require the exact tag and URL', () => {
+  const href = 'https://markmhendrickson.com/newsletter/'
+  const html = `<link data-rh="true" rel="alternate" hrefLang="en-US" href="${href}"/>`
+  assert.equal(hasAlternateLink(html, 'en-US', href), true)
+  assert.equal(hasAlternateLink(html, 'en-us', href), false)
+  assert.equal(hasAlternateLink(html, 'en-US', `${href}other/`), false)
+})
 
 test('redirect-only paths match in every locale, with or without the trailing slash', () => {
   for (const p of ['/about', '/about/', '/es/about/', '/ca/schedule', '/posts/customer-development-with-agents/',
@@ -44,8 +57,19 @@ test('rendered content: an <h1> or real body text passes; an empty or script-onl
   assert.match(renderedContentProblem('<html><body></body></html>'), /no #root/)
 })
 
+test('a sitemap page must carry exactly its own canonical URL', () => {
+  const url = 'https://markmhendrickson.com/es/songs/'
+  assert.equal(canonicalProblem(page('<h1>Songs</h1>', '/es/songs/'), url), null)
+  assert.match(canonicalProblem(page('<h1>Songs</h1>', '/songs/'), url), /differs from sitemap URL/)
+  assert.match(canonicalProblem(page('<h1>Songs</h1>', '/es/songs'), url), /differs from sitemap URL/)
+  assert.match(canonicalProblem('<html><head></head><body><h1>Songs</h1></body></html>', url), /expected one canonical/)
+  assert.deepEqual(sitemapProblems(sitemap('/es/songs/'), (rel) => rel === 'es/songs/index.html' ? page('<h1>Songs</h1>', '/songs/') : null, locales), [
+    { url, reason: 'canonical https://markmhendrickson.com/songs/ differs from sitemap URL in dist/es/songs/index.html' },
+  ])
+})
+
 test('sitemap problems: redirect-only, shell, missing and off-site URLs fail; pages and listed files pass', () => {
-  const files = { 'meet/index.html': realPage, 'es/about/index.html': realPage, 'timeline/index.html': shell, 'llms.txt': 'x' }
+  const files = { 'meet/index.html': realPage, 'es/about/index.html': page('<h1>About</h1>', '/es/about/'), 'timeline/index.html': shell, 'llms.txt': 'x' }
   const read = (rel) => files[rel] ?? null
   const problems = sitemapProblems(
     sitemap('/meet/', '/llms.txt', '/es/about/', '/timeline/', '/songs/') + '<loc>https://example.com/x/</loc>',
@@ -78,9 +102,40 @@ test('a build lists no redirect-only address and passes the sitemap check', { sk
   }
   assert.ok(locs.includes('https://markmhendrickson.com/meet/'), 'the redirect target is still listed')
   assert.ok(locs.includes('https://markmhendrickson.com/llms.txt') && locs.includes('https://markmhendrickson.com/llms-full.txt'))
+  for (const locale of ['en', 'es', 'ca']) {
+    const prefix = locale === 'en' ? '' : `/${locale}`
+    const posts = JSON.parse(fs.readFileSync(path.join(appRoot, `cache/posts.${locale}.json`), 'utf8'))
+    for (const post of posts) {
+      if (post.published === false || !post.slug) continue
+      for (const alias of post.alternativeSlugs ?? []) {
+        if (alias && alias !== post.slug) {
+          assert.ok(!locs.includes(`https://markmhendrickson.com${prefix}/posts/${alias}/`), `${locale} alias ${alias} is listed`)
+        }
+      }
+    }
+    const thesisPaths = JSON.parse(fs.readFileSync(path.join(appRoot, 'cache/honors-thesis-paths.json'), 'utf8'))
+    for (const route of thesisPaths.filter((route) => /^\/honors-thesis\/chapter\/[^/]+$/.test(route))) {
+      assert.ok(!locs.includes(`https://markmhendrickson.com${prefix}${route}/`), `${locale} chapter ${route} is listed`)
+    }
+  }
   // The redirect routes still prerender so the client-side redirect keeps working.
   for (const rel of ['about/index.html', 'es/schedule/index.html', 'posts/customer-development-with-agents/index.html']) {
     assert.ok(fs.existsSync(path.join(distDir, rel)), rel)
   }
   execFileSync(process.execPath, ['scripts/verify-sitemap-pages.mjs'], { cwd: appRoot, stdio: 'pipe' })
+})
+
+test('built newsletter and songs pages use locale-specific canonical and alternate URLs', { skip: !fs.existsSync(path.join(distDir, 'sitemap.xml')) && 'no dist/ build' }, () => {
+  for (const route of ['/newsletter/', '/newsletter/confirm/', '/songs/']) {
+    for (const locale of ['en', 'es', 'ca']) {
+      const prefix = locale === 'en' ? '' : `/${locale}`
+      const url = `https://markmhendrickson.com${prefix}${route}`
+      const html = fs.readFileSync(path.join(distDir, prefix, route.slice(1), 'index.html'), 'utf8')
+      assert.equal(canonicalProblem(html, url), null, url)
+      for (const [altLocale, tag] of [['en', 'en-US'], ['es', 'es-ES'], ['ca', 'ca-ES']]) {
+        const altPrefix = altLocale === 'en' ? '' : `/${altLocale}`
+        assert.ok(hasAlternateLink(html, tag, `https://markmhendrickson.com${altPrefix}${route}`), `${url} -> ${tag}`)
+      }
+    }
+  }
 })
