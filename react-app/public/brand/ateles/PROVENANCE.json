@@ -1,0 +1,18 @@
+{
+  "identity": "Ateles selected identity: wordmark lockup A2",
+  "decision": "The operator accepted the Ateles A2 identity on 2026-10-29.",
+  "source_repository": "github.com/markmhendrickson/sites-private",
+  "source_commit": "a487e735946514faefb7eb27440996ac48c84264",
+  "files": {
+    "a2-nav-light.svg": {
+      "source": "art/ateles/identity/a2-nav-light.svg",
+      "sha256": "08c6f3811913d037d0ac243d661bb06e54f9dc3644641b39840e4f1770e27332",
+      "use": "solid lockup on light grounds"
+    },
+    "a2-nav-dark.svg": {
+      "source": "art/ateles/identity/a2-nav-dark.svg",
+      "sha256": "2bf9e96ec5dd56b01c7e8f05783d5c62e3e1c773fc3ca0054c2b7ef6a33eedf1",
+      "use": "solid lockup on dark grounds"
+    }
+  }
+}

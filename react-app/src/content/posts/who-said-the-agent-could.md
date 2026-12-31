@@ -6,7 +6,7 @@ In most agent setups the answer is a line in a prompt, such as "Ask before payin
 
 Dario Amodei, the CEO of Anthropic, told [60 Minutes](https://www.cbsnews.com/news/anthropic-ceo-dario-amodei-on-promises-and-perils-of-ai-60-minutes-transcript/) on December 13th that with these systems "there's no one specific bug" to find and fix. I take that as a reason to keep the limits on an agent somewhere other than in its own instructions.
 
-I build [Ateles](https://github.com/markmhendrickson/ateles), the operating system for agentic organizations, to keep those limits outside the prompt. [Neotoma](https://neotoma.io/) keeps the record, and Ateles is built to act on it within the authority you give it.
+I build [Ateles](https://neotoma.io/ateles), the operating system for agentic organizations, to keep those limits outside the prompt. [Neotoma](https://neotoma.io/) keeps the record, and Ateles is built to act on it within the authority you give it.
 
 ## Work is kept as a record
 
