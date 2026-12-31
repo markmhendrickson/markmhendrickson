@@ -8,7 +8,7 @@ I'm building **[Neotoma](https://neotoma.io)**, the system of record for AI agen
 
 I work as a solo founder in Barcelona, operating with AI agents as a team. Email, finance, content, and product workflows run through a shared repo and a shared record. That experience informs **[Ateles](https://github.com/markmhendrickson/ateles)**, an open-source project in development for organizing agents, tasks, and plans around Neotoma's shared record.
 
-The principle underneath: people should control their own data, memory, money, and digital infrastructure.
+The principle underneath: people should control their own data, memory, money, and digital infrastructure. With AI agents, that extends to the record they work from and the authority they act under.
 
 **Previously:** TechCrunch · Plancast (acquired by Active Network) · KITE Solutions · Hiro/Stacks · Leather/Trust Machines. Nearly two decades across consumer web, crypto, and startups. See the full [timeline](https://markmhendrickson.com/timeline).
 
