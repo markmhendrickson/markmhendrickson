@@ -61,9 +61,12 @@ one nonempty `t` query parameter is required. Other query parameters, such as
 tracking added by the app a link was shared in, are ignored and never forwarded;
 only `t` reaches the destination, as `access_token`. Fragments, duplicate
 tokens, malformed encoding, and whitespace or control characters in `t` show an
-error without navigating. In any other parameter, control characters and
-invalid UTF-8 also show the error; ordinary spaces there are allowed, because
-tracking values often contain them. JavaScript is required.
+error without navigating. The whole address is checked too: a literal control
+character or space anywhere in it, or, in any parameter name or value, a control,
+format (zero-width or direction), surrogate or private-use character, a line or
+paragraph separator, invalid UTF-8, or any whitespace other than an ordinary
+space shows the error. Ordinary spaces (`+` or `%20`) are allowed outside `t`,
+because tracking values often contain them. JavaScript is required.
 
 Generated pages have no analytics, external assets, cookies or browser storage.
 They request no indexing and suppress referrers. They are excluded from the
