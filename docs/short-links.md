@@ -57,9 +57,18 @@ short-link pages. Unknown slugs retain the site's normal 404 behavior.
 Slugs contain lowercase letters, digits and single separating hyphens, with a
 maximum length of 80 characters. Destinations must be Neotoma entity IDs, all on
 one configured HTTPS origin. The request cannot choose a destination. Exactly
-one nonempty `t` query parameter is accepted; extra parameters, fragments,
-duplicate tokens, malformed encoding, whitespace and control characters show
-an error without navigating. JavaScript is required.
+one nonempty `t` query parameter is required. Other query parameters, such as
+tracking added by the app a link was shared in, are ignored and never forwarded;
+only `t` reaches the destination, as `access_token`. Fragments, duplicate
+tokens, malformed encoding, and whitespace or control characters in `t` show an
+error without navigating. In any parameter name or value, a control, format
+(zero-width or direction), surrogate or private-use character, a line or
+paragraph separator, invalid UTF-8, or any whitespace other than an ordinary
+space also shows the error. Ordinary spaces (`+` or `%20`) are allowed outside
+`t`, because tracking values often contain them. These checks apply to the
+address as the browser exposes it: browsers remove literal tabs and line breaks
+and percent-encode literal spaces before the page can read the address, so
+those raw characters are judged in that normalized form. JavaScript is required.
 
 Generated pages have no analytics, external assets, cookies or browser storage.
 They request no indexing and suppress referrers. They are excluded from the

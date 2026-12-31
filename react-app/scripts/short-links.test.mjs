@@ -16,7 +16,7 @@ function execute(html, suffix = '?t=synthetic-token', slash = '/') {
   let redirected
   vm.runInNewContext(script, {
     URL, document: { getElementById: () => message },
-    window: { location: { href: `https://site.example/p/shared-page${slash}${suffix}`, replace: (url) => { redirected = url } } },
+    window: { location: { href: new URL(`https://site.example/p/shared-page${slash}${suffix}`).href, replace: (url) => { redirected = url } } },
   })
   return { redirected, message: message.textContent, script }
 }
@@ -47,13 +47,43 @@ test('generated deployed page forwards only t to the fixed destination with enco
   } finally { rmSync(dist, { recursive: true, force: true }) }
 })
 
-test('missing, ambiguous, malformed and unexpected query values never redirect or reflect the token', () => {
+test('missing, ambiguous and malformed query values never redirect or reflect the token', () => {
   const html = shortLinkHtml(destination)
-  for (const suffix of ['', '?t=', '?t=a&t=b', '?t=a&t=a', '?access_token=a', '?t=a&next=https://evil.example', '?t=a&extra=', '?t=%', '?t=%GG', '?t=%FF', '?t=%0A', '?t=%20', '?t=a#fragment', '?t=' + 'a'.repeat(4097)]) {
+  for (const suffix of ['', '?t=', '?t=a&t=b', '?t=a&t=a', '?access_token=a', '?utm_source=x', '?utm_source=x&t=a&t=b', '?t=a&utm_source=%', '?t=a&next=%GG', '?t=a&utm_source=%FF', '?t=a&extra=%0A', '?t=a&extra=%00', '?t=a&extra=%7F', '?t=a&extra=%C2%85', '?t=a&%FF=x', '?t=a&%0A=x', '?%FF&t=a', '?t=a&extra=%C2%A0', '?t=a&%C2%A0=y', '?t=a&extra=%E2%80%A8', '?t=a&extra=%E2%80%A9', '?t=a&extra=%E3%80%80', '?t=a&extra=%EF%BB%BF', '?t=a&extra=%E2%80%8B', '?t=a&%E2%80%8B=y', '?t=a&extra=%E2%80%AE', '?t=a&extra=%EE%80%80', '?t=a%E2%80%8B', '?t=%', '?t=%GG', '?t=%FF', '?t=%0A', '?t=%20', '?t=a#fragment', '?t=a&utm_source=x#fragment', '?t=' + 'a'.repeat(4097)]) {
     const result = execute(html, suffix)
     assert.equal(result.redirected, undefined, suffix)
     assert.match(result.message, /complete link/)
     assert.equal(result.message.includes('evil.example'), false)
+  }
+})
+
+test('unknown query parameters such as app tracking are ignored and never forwarded', () => {
+  const html = shortLinkHtml(destination)
+  for (const suffix of ['?t=a&next=https://evil.example', '?t=a&extra=', '?utm_source=linkedin&t=a',
+    '?t=a&utm_source=linkedin&utm_medium=social', '?fbclid=x&t=a', '?t=a&trk=public_post', '?access_token=b&t=a', '?t=a&utm_campaign=year+in+review', '?t=a&utm_term=two%20words', '?t=a&utm_content=caf%C3%A9', '?t=a&utm_content=%F0%9F%98%80', '?t=a&utm_campaign=%E6%96%B0%E5%B9%B4']) {
+    const result = execute(html, suffix)
+    const target = new URL(result.redirected)
+    assert.equal(`${target.origin}${target.pathname}`, destination, suffix)
+    assert.deepEqual([...target.searchParams], [['access_token', 'a']], suffix)
+    assert.equal(target.hash, '', suffix)
+    for (const leaked of ['evil.example', 'next', 'extra', 'utm', 'linkedin', 'fbclid', 'trk', 'public_post', 'year', 'words', 'caf']) {
+      assert.equal(result.redirected.includes(leaked), false, `${suffix} leaked ${leaked}`)
+    }
+  }
+})
+
+test('literal tabs, line breaks and spaces are judged as the browser exposes them', () => {
+  // Browsers strip literal tabs and line breaks and percent-encode literal spaces before
+  // location.href is readable, so the page validates that normalized address.
+  const html = shortLinkHtml(destination)
+  for (const suffix of ['?t=a&extra=x\ty', '?t=a&extra=x\ny', '?t=a&ex\ttra=y', '?t=a&extra=x y']) {
+    const result = execute(html, suffix)
+    const target = new URL(result.redirected)
+    assert.equal(`${target.origin}${target.pathname}`, destination, JSON.stringify(suffix))
+    assert.deepEqual([...target.searchParams], [['access_token', 'a']], JSON.stringify(suffix))
+  }
+  for (const suffix of ['?t=a b', '?t=a%20b', '?t=a+b']) {
+    assert.equal(execute(html, suffix).redirected, undefined, JSON.stringify(suffix))
   }
 })
 
