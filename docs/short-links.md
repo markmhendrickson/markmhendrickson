@@ -60,8 +60,10 @@ one configured HTTPS origin. The request cannot choose a destination. Exactly
 one nonempty `t` query parameter is required. Other query parameters, such as
 tracking added by the app a link was shared in, are ignored and never forwarded;
 only `t` reaches the destination, as `access_token`. Fragments, duplicate
-tokens, malformed encoding, whitespace and control characters show an error
-without navigating. JavaScript is required.
+tokens, malformed encoding, and whitespace or control characters in `t` show an
+error without navigating. In any other parameter, control characters and
+invalid UTF-8 also show the error; ordinary spaces there are allowed, because
+tracking values often contain them. JavaScript is required.
 
 Generated pages have no analytics, external assets, cookies or browser storage.
 They request no indexing and suppress referrers. They are excluded from the

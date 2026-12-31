@@ -49,7 +49,7 @@ test('generated deployed page forwards only t to the fixed destination with enco
 
 test('missing, ambiguous and malformed query values never redirect or reflect the token', () => {
   const html = shortLinkHtml(destination)
-  for (const suffix of ['', '?t=', '?t=a&t=b', '?t=a&t=a', '?access_token=a', '?utm_source=x', '?utm_source=x&t=a&t=b', '?t=a&utm_source=%', '?t=a&next=%GG', '?t=%', '?t=%GG', '?t=%FF', '?t=%0A', '?t=%20', '?t=a#fragment', '?t=a&utm_source=x#fragment', '?t=' + 'a'.repeat(4097)]) {
+  for (const suffix of ['', '?t=', '?t=a&t=b', '?t=a&t=a', '?access_token=a', '?utm_source=x', '?utm_source=x&t=a&t=b', '?t=a&utm_source=%', '?t=a&next=%GG', '?t=a&utm_source=%FF', '?t=a&extra=%0A', '?t=a&extra=%00', '?t=a&extra=%7F', '?t=a&extra=%C2%85', '?t=a&%FF=x', '?t=a&%0A=x', '?%FF&t=a', '?t=%', '?t=%GG', '?t=%FF', '?t=%0A', '?t=%20', '?t=a#fragment', '?t=a&utm_source=x#fragment', '?t=' + 'a'.repeat(4097)]) {
     const result = execute(html, suffix)
     assert.equal(result.redirected, undefined, suffix)
     assert.match(result.message, /complete link/)
@@ -60,13 +60,13 @@ test('missing, ambiguous and malformed query values never redirect or reflect th
 test('unknown query parameters such as app tracking are ignored and never forwarded', () => {
   const html = shortLinkHtml(destination)
   for (const suffix of ['?t=a&next=https://evil.example', '?t=a&extra=', '?utm_source=linkedin&t=a',
-    '?t=a&utm_source=linkedin&utm_medium=social', '?fbclid=x&t=a', '?t=a&trk=public_post', '?access_token=b&t=a']) {
+    '?t=a&utm_source=linkedin&utm_medium=social', '?fbclid=x&t=a', '?t=a&trk=public_post', '?access_token=b&t=a', '?t=a&utm_campaign=year+in+review', '?t=a&utm_term=two%20words', '?t=a&utm_content=caf%C3%A9']) {
     const result = execute(html, suffix)
     const target = new URL(result.redirected)
     assert.equal(`${target.origin}${target.pathname}`, destination, suffix)
     assert.deepEqual([...target.searchParams], [['access_token', 'a']], suffix)
     assert.equal(target.hash, '', suffix)
-    for (const leaked of ['evil.example', 'next', 'extra', 'utm', 'linkedin', 'fbclid', 'trk', 'public_post']) {
+    for (const leaked of ['evil.example', 'next', 'extra', 'utm', 'linkedin', 'fbclid', 'trk', 'public_post', 'year', 'words', 'caf']) {
       assert.equal(result.redirected.includes(leaked), false, `${suffix} leaked ${leaked}`)
     }
   }
